@@ -96,6 +96,9 @@
           <li (click)="handleMenuAction(() => editCellValueManually()); $event.stopPropagation()">
             <app-icon name="edit" [size]="20" /> <span>Edit cell contents</span>
           </li>
+          <li (click)="handleMenuAction(() => replaceAllIdenticalValues()); $event.stopPropagation()">
+            <app-icon name="find_replace" [size]="20" /> <span>Change all identical values in column</span>
+          </li>
           <li (click)="handleMenuAction(() => deleteRow()); $event.stopPropagation()">
             <app-icon name="delete" [size]="20" /> <span>Delete row</span>
           </li>

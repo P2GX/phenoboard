@@ -162,6 +162,9 @@ export const PROCESS_AS_CATEGORY: TransformCategory = {
     TransformType.LAST_ENCOUNTER_AGE,
     TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS,
     TransformType.DECEASED_COLUMN_TYPE,
+    TransformType.SINGLE_HPO_TERM,
+    TransformType.MULTIPLE_HPO_TERM,
+    TransformType.ANNOTATE_VARIANTS
   ],
 };
 
@@ -175,8 +178,6 @@ export const TRANSFORM_CATEGORIES: TransformCategory[] = [
         TransformType.EXTRACT_NUMBERS,
         TransformType.REPLACE_UNIQUE_VALUES,
       ], },
-  { label: 'HPO Transforms', transforms: [TransformType.SINGLE_HPO_TERM, TransformType.MULTIPLE_HPO_TERM] },
-  { label: 'Alleles/variants',  transforms: [TransformType.ANNOTATE_VARIANTS], },
   { label: 'Column operations', transforms: [
         TransformType.IGNORE_COLUMN_TYPE,
         TransformType.DELETE_COLUMN,
@@ -308,39 +309,3 @@ export function toCellValue(annotation: PolishedHpoAnnotation): CellValue {
 
   return modifiers ? { ...inner, modifiers } : inner;
 }
-
-
-
-  // Helper method to get transform display name
-  /*
-  export function getTransformDisplayName(transform: TransformType): string {
-    const displayNames: { [key in TransformType]: string } = {
-      [TransformType.STRING_SANITIZE]: 'Sanitize (trim/ASCII)',
-      [TransformType.REMOVE_WHITESPACE]: 'Remove all whitespace',
-      [TransformType.TO_UPPERCASE]: 'To Uppercase',
-      [TransformType.TO_LOWERCASE]: 'To Lowercase',
-      [TransformType.EXTRACT_NUMBERS]: 'Extract Numbers',
-      [TransformType.REPLACE_UNIQUE_VALUES]: 'Replace Unique Values',
-      [TransformType.ONSET_AGE]: 'Onset Age',
-      [TransformType.ONSET_AGE_ASSUME_YEARS]: 'Onset Age (assume years)',
-      [TransformType.LAST_ENCOUNTER_AGE]: 'Last Encounter Age',
-      [TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS]: 'Last Encounter Age (assume years)',
-      [TransformType.SEX_COLUMN]: 'Sex Column',
-      [TransformType.SPLIT_COLUMN]: 'Split Column',
-      [TransformType.SINGLE_HPO_TERM]: 'Single HPO Term',
-      [TransformType.MULTIPLE_HPO_TERM]: 'Multiple HPO Terms',
-      [TransformType.DELETE_COLUMN]: 'Delete column',
-      [TransformType.DUPLICATE_COLUMN]: 'Duplicate column',
-      [TransformType.CONSTANT_COLUMN]: 'Add constant column',
-      [TransformType.RAW_COLUMN_TYPE]: 'Raw',
-      [TransformType.FAMILY_ID_COLUMN_TYPE]: 'Family ID',
-      [TransformType.INDIVIDUAL_ID_COLUMN_TYPE]: 'Individual ID',
-      [TransformType.GENE_SYMBOL_COLUMN_TYPE]: 'Gene symbol',
-      [TransformType.DISEASE_COLUMN_TYPE]: 'Disease',
-      [TransformType.SEX_COLUMN_TYPE]: 'Sex',
-      [TransformType.DECEASED_COLUMN_TYPE]: 'Deceased',
-      [TransformType.IGNORE_COLUMN_TYPE]: 'Ignore',
-      [TransformType.ANNOTATE_VARIANTS]: 'Annotate variants',
-    };
-    return displayNames[transform] || transform;
-  }*/

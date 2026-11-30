@@ -406,7 +406,7 @@ export class TableEditorComponent {
   /* This method is called from the Popup dialog associated with
    * activeStep() === 'SELECT_TERM'. When we get here, the user will have
    * chosen the HPO term corresponding to the current column, which is a
-   * single-HPO column. The current method find all unuque
+   * single-HPO column. The current method find all unique
    * values in the column and put them into uniqueValuesForMapping. It then
    * switches the active step to MAP_VALUES, which will allow the user to
    * map e.g. +/-/? or yes/no/unknown to observed/excluded/na
@@ -995,13 +995,35 @@ export class TableEditorComponent {
     this.contextMenuCellVisible = false;
   }
 
+  /** Non-null while the edit dialog is acting on all cells in the column whose current value equals this. */
+  private replaceAllTarget: string | null = null;
+
+  /** Like editCellValueManually, but the result is applied to every identical cell in this column. */
+  replaceAllIdenticalValues(): void {
+    const cell = this.contextMenuCellValue;
+    if (!cell || this.contextMenuCellCol == null || !this.etl_service.etlDto()) {
+      this.notificationService.showError('Could not edit cells: missing context.');
+      this.contextMenuCellVisible = false;
+      return;
+    }
+    this.replaceAllTarget = cell.original;
+    this.editCellDialogData.set({ original: cell.original, current: cell.current });
+    this.contextMenuCellVisible = false;
+  }
+
   onManualEditSaved(result: string) {
     this.editCellDialogData.set(null);
-    this.saveManualEdit(result);
+    if (this.replaceAllTarget !== null) {
+      this.saveReplaceAll(result);
+    } else {
+      this.saveManualEdit(result);
+    }
+    
   }
 
   onManualEditCancelled() {
     this.editCellDialogData.set(null);
+    this.replaceAllTarget = null;
   }
 
   /**
@@ -1042,6 +1064,38 @@ export class TableEditorComponent {
 
     this.editModalVisible.set(false);
     this.contextMenuCellVisible = false;
+  }
+
+  /* Replace all identical values in a column, e.g., replace all instances of 
+    * 'not available' by 'na'.*/
+  private saveReplaceAll(newValue: string): void {
+    const dto = this.etl_service.etlDto();
+    const colIndex = this.contextMenuCellCol;
+    const target = this.replaceAllTarget;
+    this.replaceAllTarget = null;
+    if (!dto || colIndex == null || target === null) {
+      this.notificationService.showError('Could not save values: missing column context.');
+      return;
+    }
+
+    const value = newValue.trim();
+    const newColumns = dto.table.columns.map((col, i) => {
+      if (i !== colIndex) return col;
+      const newValues = col.values.map((cell) =>
+        cell?.original !== target
+          ? cell
+          : {
+              ...cell,
+              original: value,
+              current: value,
+              status: EtlCellStatus.Transformed,
+              errorMessage: undefined,
+            },
+      );
+      return { ...col, values: newValues };
+    });
+
+    this.etl_service.updateColumns(newColumns);
   }
 
  
@@ -1829,7 +1883,7 @@ export class TableEditorComponent {
     }
   }
 
-  /** This method is wired to the EtlDataTableComponent componet -- when the user rightclicks on a column header. We open
+  /** This method is wired to the EtlDataTableComponent component -- when the user right-clicks on a column header. We open
    * a context menu here so that the user can say what type of column it is and trigger processing. A dialog is opened
    * in the template by " @if (headerMenuState();", which in turn opens the component ColumnContextMenuComponent, which is a relatively
    * simple component with three outputs that are connected to simpleColumnOp, applyNamedTransform, and a merge Action that

@@ -22,6 +22,7 @@ export class ColumnContextMenuComponent {
   readonly processAs = PROCESS_AS_CATEGORY;
   readonly transformCategories = TRANSFORM_CATEGORIES;
   readonly mergeActions = MERGE_ACTIONS;
+  readonly annotateVariants = TransformType.ANNOTATE_VARIANTS;
   // Column Metadata context
   headerOriginalName = input<string>('');
   columnType = input<string>('');

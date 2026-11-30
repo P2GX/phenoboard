@@ -16,7 +16,7 @@
           {{ g.redundant.hpoLabel }} ({{ g.redundant.hpoId }}), onset <b>{{ g.onset }}</b>
         </div>
         <select class="form-control"
-                [value]="choice()[g.key] ?? ''"
+                [value]="choice()[g.key]"
                 (change)="pick(g.key, $any($event.target).value)">
           <option value="" disabled>Choose…</option>
           @for (c of g.candidates; track c.term.hpoId) {
