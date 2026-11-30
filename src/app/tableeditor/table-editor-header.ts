@@ -68,9 +68,15 @@ export class TableEditorHeader implements OnInit {
       );
       return;
     }
-    const ddata = cohort.diseaseList[0];
+
+    const mainDisease = cohort.diseaseList[0];
+    const ddata: DiseaseData = {
+      ...mainDisease,
+      geneTranscriptList: mainDisease.geneTranscriptList.slice(0,1)
+    };
     this.diseaseDataSignal.set(ddata);
-    this.notificationService.showSuccess('Imported cohort data');
+    const gene = ddata.geneTranscriptList[0]?.geneSymbol ?? 'no gene';
+    this.notificationService.showSuccess(`Imported cohort data (variants in the table will be validated against ${gene}).`);
   }
 
   /* Load an external Excel file (e.g., supplemental table from a publication).
@@ -122,8 +128,8 @@ export class TableEditorHeader implements OnInit {
       this.notificationService.showError('Empty geneTranscriptList');
       return;
     }
-    if (etlDto.disease.geneTranscriptList.length > 1) {
-      this.notificationService.showError('Unexpected length of geneTranscriptList > 1');
+    if (etlDto.disease.geneTranscriptList.length === 0) {
+      this.notificationService.showError('Attempt to save external template with empty geneTranscriptList.');
       return;
     }
     const gt = etlDto.disease.geneTranscriptList[0];

@@ -26,7 +26,8 @@ import {
   EtlDataTableComponent,
   ConfirmDialogData,
   ConfirmDialogComponent,
-  ConstantColumnData
+  ConstantColumnData,
+  EtlDto
 } from '@workspace/ui';
 import {
   ColumnDto,
@@ -866,20 +867,44 @@ export class TableEditorComponent {
    * Upon successful validation, add the variant key to the ETL DTO.  
    */
   async annotateVariants(colIndex: number): Promise<void> {
-    const dto = this.etl_service.etlDto();
-    if (dto == null) return;
-    this.isProcessing.set(true);
-    this.statusService.progress.set(1);
-    // Give the UI thread a moment to render the progress bar
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    try {
-      const new_dto = await this.configService.processAlleleColumn(dto, colIndex);
-      this.etl_service.setEtlDto(new_dto);
-    } catch (error) {
-      const errMsg = String(error);
+  const dto = this.etl_service.etlDto();
+  if (dto == null) return;
+  this.isProcessing.set(true);
+  this.statusService.progress.set(1);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  try {
+    const new_dto = await this.configService.processAlleleColumn(dto, colIndex);
+    this.etl_service.setEtlDto(new_dto);
+    this.warnAboutVariantProblems(new_dto, colIndex);
+  } catch (error) {
+    const errMsg = String(error);
+    if (errMsg.includes('Variant Validator')) {
+      this.notificationService.showWarning(errMsg, 10000);
+    } else {
       this.notificationService.showError(errMsg);
-    } finally {
-      this.isProcessing.set(false);
+    }
+  } finally {
+    this.isProcessing.set(false);
+  }
+}
+
+  /** After annotating a column, tell the user if some variants could not be validated. */
+  private warnAboutVariantProblems(dto: EtlDto, colIndex: number): void {
+    const cells = dto.table.columns[colIndex].values;
+    const failed = cells.filter((c) => c.status === EtlCellStatus.Error);
+    if (failed.length === 0) return;
+    const unavailable = failed.filter((c) => c.error?.includes('service problem'));
+    if (unavailable.length > 0) {
+      this.notificationService.showWarning(
+        `Variant Validator was unavailable for ${unavailable.length} of ${cells.length} variants ` +
+          `(${unavailable[0].error}). Run "Annotate variants" again later to retry these.`,
+        12000,
+      );
+    } else {
+      this.notificationService.showWarning(
+        `${failed.length} of ${cells.length} variants could not be validated. See the cell messages for details.`,
+        10000,
+      );
     }
   }
 
@@ -1539,49 +1564,6 @@ export class TableEditorComponent {
     }
   }
 
-  /** Apply a mapping for a column with a single HPO term. This function is called 
-  applyHpoMapping(colIndex: number, mapping: HpoMappingResult): void {
-    const dto = this.etl_service.etlDto();
-    if (!dto) {
-      this.notificationService.showError('Attempting to apply HPO mapping with null ETL table');
-      return;
-    }
-    const newColumns = dto.table.columns.map((col, i) => {
-      if (i !== colIndex) return col;
-      const newValues = col.values.map((cell) => {
-        const key = (cell.original ?? '').trim();
-        const mapped = mapping.valueToStateMap[key];
-        if (mapped === undefined) {
-          // No mapping → error, keep original
-          return {
-            ...cell,
-            current: cell.original ?? '',
-            status: EtlCellStatus.Error,
-            errorMessage: `No mapping for value "${key}"`,
-          };
-        } else {
-          return {
-            ...cell,
-            current: mapped,
-            status: EtlCellStatus.Transformed,
-            errorMessage: undefined,
-          };
-        }
-      });
-      const newHeader = {
-        ...col.header,
-        columnType: EtlColumnType.SingleHpoTerm,
-        current: `${mapping.hpoLabel} - ${mapping.hpoId}`,
-      };
-      return {
-        ...col,
-        values: newValues,
-        header: newHeader,
-      };
-    });
-    this.etl_service.updateColumns(newColumns);
-  }*/
-
   /** Retrieve the single HPO term associated with a column header */
   getSingleHpoTerm(header: EtlColumnHeader): HpoTermDuplet {
     if (header.columnType !== EtlColumnType.SingleHpoTerm) {
@@ -1777,9 +1759,9 @@ export class TableEditorComponent {
       this.notificationService.showError('Disease data not initialized');
       return;
     }
-    if (diseaseData.geneTranscriptList.length != 1) {
+    if (diseaseData.geneTranscriptList.length == 0) {
       this.notificationService.showError(
-        'Currently this module requires a single gene/transcript object',
+        'Attempt to validate SV with empty gene list.',
       );
       return;
     }
