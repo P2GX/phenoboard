@@ -1,6 +1,9 @@
 import { afterNextRender, Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TransformLabels, TransformType } from '../models/transform-operations';
+import {
+  MenuLabels, MERGE_ACTIONS, PROCESS_AS_CATEGORY, TRANSFORM_CATEGORIES,
+  TransformLabels, TransformType,
+} from '../models/transform-operations';
 import { SubmenuPositionDirective } from './submenu-position.directive';
 
 
@@ -12,17 +15,19 @@ import { SubmenuPositionDirective } from './submenu-position.directive';
   styleUrl: './column-context-menu.component.scss'
 })
 export class ColumnContextMenuComponent {
-  // Positioning coordinates
   x = input.required<number | null>();
   y = input.required<number | null>();
-  
+  // Menu structure (c.f., transform-operations.ts)
+  readonly labels = MenuLabels;
+  readonly processAs = PROCESS_AS_CATEGORY;
+  readonly transformCategories = TRANSFORM_CATEGORIES;
+  readonly mergeActions = MERGE_ACTIONS;
   // Column Metadata context
   headerOriginalName = input<string>('');
   columnType = input<string>('');
-  
   // Data configuration configurations passed from parent array mappings
   simpleColumnOperations = input.required<string[]>();
-  transformCategories = input.required<any[]>();
+
 
   // Action event streams
   simpleOpRequested = output<string>();

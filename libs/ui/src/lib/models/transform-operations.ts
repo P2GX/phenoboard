@@ -135,7 +135,7 @@ export enum TransformType {
   EXTRACT_NUMBERS = 'EXTRACT_NUMBERS',
   REPLACE_UNIQUE_VALUES = 'REPLACE_UNIQUE_VALUES',
   ONSET_AGE_ASSUME_YEARS = "ONSET_AGE_ASSUME_YEARS",
-  LAST_ECOUNTER_AGE_ASSUME_YEARS = "LAST_ECOUNTER_AGE_ASSUME_YEARS",
+  LAST_ENCOUNTER_AGE_ASSUME_YEARS = "LAST_ENCOUNTER_AGE_ASSUME_YEARS",
   ANNOTATE_VARIANTS="ANNOTATE_VARIANTS variants",
   DELETE_COLUMN="DELETE_COLUMN",
   DUPLICATE_COLUMN="DUPLICATE_COLUMN",
@@ -146,9 +146,58 @@ export enum TransformType {
   GENE_SYMBOL_COLUMN_TYPE="GENE_SYMBOL_COLUMN_TYPE",
   DISEASE_COLUMN_TYPE="DISEASE_COLUMN_TYPE",
   SEX_COLUMN_TYPE="SEX_COLUMN_TYPE",
-  DECEASED_COLUMN_TYPE="DECASED_COLUMN_TYPE",
+  DECEASED_COLUMN_TYPE="DECEASED_COLUMN_TYPE",
   IGNORE_COLUMN_TYPE="IGNORE_COLUMN_TYPE"
 }
+
+/** Top-level submenu shown first. */
+export const PROCESS_AS_CATEGORY: TransformCategory = {
+  label: 'Process as…',
+  transforms: [
+    TransformType.INDIVIDUAL_ID_COLUMN_TYPE,
+    TransformType.FAMILY_ID_COLUMN_TYPE,
+    TransformType.SEX_COLUMN,
+    TransformType.ONSET_AGE,
+    TransformType.ONSET_AGE_ASSUME_YEARS,
+    TransformType.LAST_ENCOUNTER_AGE,
+    TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS,
+    TransformType.DECEASED_COLUMN_TYPE,
+  ],
+};
+
+/** Submenus listed under "Transform Column". */
+export const TRANSFORM_CATEGORIES: TransformCategory[] = [
+  { label: 'Basic Transforms', transforms: [
+        TransformType.STRING_SANITIZE,
+        TransformType.REMOVE_WHITESPACE,
+        TransformType.TO_UPPERCASE,
+        TransformType.TO_LOWERCASE,
+        TransformType.EXTRACT_NUMBERS,
+        TransformType.REPLACE_UNIQUE_VALUES,
+      ], },
+  { label: 'HPO Transforms', transforms: [TransformType.SINGLE_HPO_TERM, TransformType.MULTIPLE_HPO_TERM] },
+  { label: 'Alleles/variants',  transforms: [TransformType.ANNOTATE_VARIANTS], },
+  { label: 'Column operations', transforms: [
+        TransformType.IGNORE_COLUMN_TYPE,
+        TransformType.DELETE_COLUMN,
+        TransformType.DUPLICATE_COLUMN,
+        TransformType.CONSTANT_COLUMN,
+        TransformType.SPLIT_COLUMN,
+      ], },
+];
+
+/** Names of the other top-level items. */
+export const MenuLabels = {
+  IGNORE_RESET: 'Ignore/Reset',
+  TRANSFORM_COLUMN: 'Transform Column',
+  MERGE_COLUMNS: 'Merge Columns', // sits inside Transform Column
+} as const;
+
+export const MERGE_ACTIONS = [
+  { action: 'SET_A',   label: 'Mark as Column A (Merge)' },
+  { action: 'SET_B',   label: 'Mark as Column B (Merge)' },
+  { action: 'EXECUTE', label: 'Merge columns A and B' },
+] as const;
 
 
 /* display labels for the transforms */
@@ -165,7 +214,7 @@ export const TransformLabels: Record<TransformType, string> = {
   [TransformType.EXTRACT_NUMBERS]: 'Extract Numbers',
   [TransformType.REPLACE_UNIQUE_VALUES]: 'Replace Unique Values',
   [TransformType.ONSET_AGE_ASSUME_YEARS]: 'Onset Age (Assume Years)',
-  [TransformType.LAST_ECOUNTER_AGE_ASSUME_YEARS]: 'Last Encounter Age (Assume Years)',
+  [TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS]: 'Last Encounter Age (Assume Years)',
   [TransformType.ANNOTATE_VARIANTS]: 'Annotate variants',
   [TransformType.DELETE_COLUMN]: 'Delete Column',
   [TransformType.DUPLICATE_COLUMN]: 'Duplicate Column',
@@ -230,7 +279,7 @@ export const columnTypeColors: ColumnTypeColorMap = {
     [TransformType.DECEASED_COLUMN_TYPE]: EtlColumnType.Deceased,
     [TransformType.IGNORE_COLUMN_TYPE]: EtlColumnType.Ignore,
     [TransformType.ONSET_AGE_ASSUME_YEARS]: EtlColumnType.AgeOfOnset,
-    [TransformType.LAST_ECOUNTER_AGE_ASSUME_YEARS]: EtlColumnType.AgeAtLastEncounter,
+    [TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS]: EtlColumnType.AgeAtLastEncounter,
     [TransformType.LAST_ENCOUNTER_AGE]: EtlColumnType.AgeAtLastEncounter,
   };
 
@@ -259,3 +308,39 @@ export function toCellValue(annotation: PolishedHpoAnnotation): CellValue {
 
   return modifiers ? { ...inner, modifiers } : inner;
 }
+
+
+
+  // Helper method to get transform display name
+  /*
+  export function getTransformDisplayName(transform: TransformType): string {
+    const displayNames: { [key in TransformType]: string } = {
+      [TransformType.STRING_SANITIZE]: 'Sanitize (trim/ASCII)',
+      [TransformType.REMOVE_WHITESPACE]: 'Remove all whitespace',
+      [TransformType.TO_UPPERCASE]: 'To Uppercase',
+      [TransformType.TO_LOWERCASE]: 'To Lowercase',
+      [TransformType.EXTRACT_NUMBERS]: 'Extract Numbers',
+      [TransformType.REPLACE_UNIQUE_VALUES]: 'Replace Unique Values',
+      [TransformType.ONSET_AGE]: 'Onset Age',
+      [TransformType.ONSET_AGE_ASSUME_YEARS]: 'Onset Age (assume years)',
+      [TransformType.LAST_ENCOUNTER_AGE]: 'Last Encounter Age',
+      [TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS]: 'Last Encounter Age (assume years)',
+      [TransformType.SEX_COLUMN]: 'Sex Column',
+      [TransformType.SPLIT_COLUMN]: 'Split Column',
+      [TransformType.SINGLE_HPO_TERM]: 'Single HPO Term',
+      [TransformType.MULTIPLE_HPO_TERM]: 'Multiple HPO Terms',
+      [TransformType.DELETE_COLUMN]: 'Delete column',
+      [TransformType.DUPLICATE_COLUMN]: 'Duplicate column',
+      [TransformType.CONSTANT_COLUMN]: 'Add constant column',
+      [TransformType.RAW_COLUMN_TYPE]: 'Raw',
+      [TransformType.FAMILY_ID_COLUMN_TYPE]: 'Family ID',
+      [TransformType.INDIVIDUAL_ID_COLUMN_TYPE]: 'Individual ID',
+      [TransformType.GENE_SYMBOL_COLUMN_TYPE]: 'Gene symbol',
+      [TransformType.DISEASE_COLUMN_TYPE]: 'Disease',
+      [TransformType.SEX_COLUMN_TYPE]: 'Sex',
+      [TransformType.DECEASED_COLUMN_TYPE]: 'Deceased',
+      [TransformType.IGNORE_COLUMN_TYPE]: 'Ignore',
+      [TransformType.ANNOTATE_VARIANTS]: 'Annotate variants',
+    };
+    return displayNames[transform] || transform;
+  }*/

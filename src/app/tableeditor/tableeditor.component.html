@@ -53,7 +53,6 @@
       [headerOriginalName]="menu.header.original"
       [columnType]="menu.header.columnType"
       [simpleColumnOperations]="simpleColumnOperations"
-      [transformCategories]="transformCategories"
       (simpleOpRequested)="simpleColumnOp(menu.colIdx, $event); headerMenuState.set(null)"
       (transformRequested)="
         applyNamedTransform(menu.colIdx, $any($event)); headerMenuState.set(null)

@@ -17,10 +17,22 @@
           Type: {{ columnType() }}
         </div>
         
-        <ul class="menu-list">
-          <!-- Submenu: Ignore/Reset -->
+       <ul class="menu-list">
+          <!-- Process as… (top level, first) -->
           <li class="has-submenu">
-            Ignore/Reset 
+            {{ processAs.label }}
+            <ul class="submenu" appSubmenuPosition>
+              @for (t of processAs.transforms; track t) {
+                <li (click)="transformRequested.emit(t); $event.stopPropagation()">
+                  {{ getTransformDisplayName(t) }}
+                </li>
+              }
+            </ul>
+          </li>
+
+          <!-- Ignore/Reset -->
+          <li class="has-submenu">
+            {{ labels.IGNORE_RESET }}
             <ul class="submenu" appSubmenuPosition>
               @for (category of simpleColumnOperations(); track category) {
                 <li (click)="simpleOpRequested.emit(category); $event.stopPropagation()">
@@ -29,14 +41,14 @@
               }
             </ul>
           </li>
-          
-          <!-- Submenu: Transform Column -->
+
+          <!-- Transform Column (contains Merge Columns as its last entry) -->
           <li class="has-submenu">
-            Transform Column 
+            {{ labels.TRANSFORM_COLUMN }}
             <ul class="submenu" appSubmenuPosition>
-              @for (category of transformCategories(); track category.label) {
+              @for (category of transformCategories; track category.label) {
                 <li class="has-submenu">
-                  {{ category.label }} 
+                  {{ category.label }}
                   <ul class="submenu" appSubmenuPosition>
                     @for (t of category.transforms; track t) {
                       <li (click)="transformRequested.emit(t); $event.stopPropagation()">
@@ -46,21 +58,16 @@
                   </ul>
                 </li>
               }
-            </ul>
-          </li>
-          
-          <!-- Submenu: Merge Columns -->
-          <li class="has-submenu">
-            Merge Columns
-            <ul class="submenu" appSubmenuPosition>
-              <li (click)="mergeActionRequested.emit('SET_A'); $event.stopPropagation()">
-                Mark as Column A (Merge)
-              </li>
-              <li (click)="mergeActionRequested.emit('SET_B'); $event.stopPropagation()">
-                Mark as Column B (Merge)
-              </li>
-              <li (click)="mergeActionRequested.emit('EXECUTE'); $event.stopPropagation()">
-                Merge columns A and B
+
+              <li class="has-submenu">
+                {{ labels.MERGE_COLUMNS }}
+                <ul class="submenu" appSubmenuPosition>
+                  @for (m of mergeActions; track m.action) {
+                    <li (click)="mergeActionRequested.emit(m.action); $event.stopPropagation()">
+                      {{ m.label }}
+                    </li>
+                  }
+                </ul>
               </li>
             </ul>
           </li>
