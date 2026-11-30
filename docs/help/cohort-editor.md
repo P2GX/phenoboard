@@ -39,6 +39,8 @@ HP:0011682](https://hpo.jax.org/browse/term/HP:0011682), then according to subsu
 HP:0011682](https://hpo.jax.org/browse/term/HP:0011682), then the individual can also be said to have [Ventricular septal defect 
 HP:0001629](https://hpo.jax.org/browse/term/HP:0001629), and it is redundant to annotate the latter term. Phenoboard will automatically remove such redundant annotations if the user confirms the message that appears after clicking <i>Check & Fix</i>.
 
+When checking the mode of inheritance, only alleles in the main (first) gene are counted, so individuals with an additional variant in a second gene are not reported. See [Digenic cases](digenic.md).
+
 ## Sort
 If desired, the rows of the cohort can be sorted according to PMID (earliest to latest) using this button.
 

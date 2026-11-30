@@ -781,3 +781,14 @@ button[mat-icon-button] {
   border-radius: 8px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
+
+.allele-gene-badge {
+  padding: 0 6px;
+  border-radius: 9px;
+  background: #ede7f6;
+  color: #4527a0;
+  font-size: 0.75em;
+  font-weight: 600;
+  font-style: italic;   /* gene symbols are italicized by convention */
+  white-space: nowrap;
+}

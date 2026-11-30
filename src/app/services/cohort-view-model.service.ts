@@ -17,6 +17,8 @@ export interface TableRowVM {
     count: number;
     shortDisplay: string | undefined;
     validated: boolean;
+    geneSymbol: string | undefined;
+    isAdditionalGene: boolean;
   }[];
   hpoCells: {
     originalCell: CellValue;
@@ -30,6 +32,8 @@ export class CohortViewModel {
     rows: RowData[],
     alleleDisplayMap: Map<string, string>,
     validatedSet: Set<string>,
+    geneByKey: Map<string,string>,
+    mainGenes: Set<string>,
   ): TableRowVM[] {
     return rows.map((row) => ({
       id: getRowId(row.individualData),
@@ -43,12 +47,17 @@ export class CohortViewModel {
       sex: row.individualData.sex,
       hasObservedHpo: row.hpoData.some((c) => c.type === 'Observed' || c.type === 'OnsetAge'),
       alleleCountMap: { ...row.alleleCountMap },
-      alleles: Object.entries(row.alleleCountMap).map(([key, count]) => ({
-        key,
-        count,
-        shortDisplay: alleleDisplayMap.get(key),
-        validated: validatedSet.has(key),
-      })),
+      alleles: Object.entries(row.alleleCountMap).map(([key, count]) => {
+        const geneSymbol = geneByKey.get(key);
+        return {
+          key,
+          count,
+          shortDisplay: alleleDisplayMap.get(key),
+          validated: validatedSet.has(key),
+          geneSymbol,
+          isAdditionalGene: !!geneSymbol && !mainGenes.has(geneSymbol),
+        };
+      }),
       hpoCells: row.hpoData.map((cell) => ({
         originalCell: cell,
         displayValue: this.getCellDisplay(cell),

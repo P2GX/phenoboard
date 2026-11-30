@@ -197,6 +197,8 @@ export class PtTemplateComponent {
       this.filteredRows(),
       this.shortAlleleDisplayByKey(),
       this.validatedAlleles(),
+      this.alleleGeneByKey(),
+      this.mainGenes()
     );
   });
 
@@ -222,6 +224,30 @@ export class PtTemplateComponent {
       ...Object.keys(cohort.structuralVariants ?? {}),
       ...Object.keys(cohort.intergenicVariants ?? {}),
     ]);
+  });
+
+  /* variantKey -> gene symbol, for all validated variants */
+  alleleGeneByKey = computed(() => {
+    const cohort = this.cohortService.cohortData();
+    const map = new Map<string, string>();
+    if (!cohort) return map;
+    for (const [key, hgvs] of Object.entries(cohort.hgvsVariants)) map.set(key, hgvs.symbol);
+    for (const [key, sv] of Object.entries(cohort.structuralVariants)) map.set(key, sv.geneSymbol);
+    for (const [key, ig] of Object.entries(cohort.intergenicVariants ?? {})) {
+      if (ig.symbol) map.set(key, ig.symbol);
+    }
+    return map;
+  });
+
+  /* The first gene of each disease is its "main" gene; any other gene is flagged in the table */
+  mainGenes = computed(() => {
+    const cohort = this.cohortService.cohortData();
+    const set = new Set<string>();
+    for (const d of cohort?.diseaseList ?? []) {
+      const first = d.geneTranscriptList?.[0];
+      if (first) set.add(first.geneSymbol);
+    }
+    return set;
   });
 
   isAlleleValidatedCached(key: string): boolean {
@@ -1123,6 +1149,27 @@ export class PtTemplateComponent {
       const url = `https://pubmed.ncbi.nlm.nih.gov/${cleanId}/`;
       await openUrl(url);
     }
+  }
+
+  /* Called when the user adds another gene to a disease. The first gene stays the "main" gene. */
+  handleAddGene(event: { diseaseIndex: number; gene: GeneTranscriptData }): void {
+    const current = this.cohortData();
+    if (!current) return;
+    const disease = current.diseaseList[event.diseaseIndex];
+    if (!disease) return;
+    const duplicate = disease.geneTranscriptList.some(
+      (g) => g.geneSymbol === event.gene.geneSymbol || g.hgncId === event.gene.hgncId,
+    );
+    if (duplicate) {
+      this.notificationService.showError(`${event.gene.geneSymbol} is already in the gene list`);
+      return;
+    }
+    const updatedDiseases = current.diseaseList.map((d, index) =>
+      index === event.diseaseIndex
+        ? { ...d, geneTranscriptList: [...d.geneTranscriptList, event.gene] }
+        : d,
+    );
+    this.cohortService.setCohortData({ ...current, diseaseList: updatedDiseases });
   }
 
   protected activeContextForAge = signal<TableContext | null>(null);

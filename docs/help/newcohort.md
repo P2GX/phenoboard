@@ -1,10 +1,9 @@
 # New cohort
 
-Phenoboard creates cohort files (JSON files) that represent one or more individuals diagnosed with a disease. There are three support disease categories:
+Phenoboard creates cohort files (JSON files) that represent one or more individuals diagnosed with a disease. There are two disease categories:
 
 - Mendelian
 - Melded phenotypes
-- Digenic disease
 
 
 <figure>

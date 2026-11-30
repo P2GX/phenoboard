@@ -38,6 +38,7 @@ export default {
           { text: 'Table editor', link: '/help/table-editor' },
           { text: 'Repo Q/C', link: '/help/repo' },
           { text: 'Entering variant data', link: '/help/variant-data' },
+          { text: 'Digenic cases', link: '/help/digenic' },
         ]
       },
       {

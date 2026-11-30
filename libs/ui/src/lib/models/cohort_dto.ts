@@ -86,7 +86,7 @@ export function createCurationEvent(orcid: string): CurationEvent {
 }
 
 
-export type CohortType = 'mendelian' | 'melded' | 'digenic';
+export type CohortType = 'mendelian' | 'melded';
 
 
 export interface CohortData {
@@ -107,7 +107,7 @@ export interface CohortData {
 
 
 /// This is used to transmit information about a new disease template
-/// It can be used for Mendelian, Melded, Digenic
+/// It can be used for Mendelian or Melded
 export function newDiseaseData(
     diseaseId: string, 
     diseaseLabel: string, 
@@ -146,6 +146,5 @@ export interface CohortEntry {
   hgnc: string;
   symbol: string;
   transcript: string;
-  // Used for Oligogenic/Digenic additional genes
   geneTranscriptList?: GeneTranscriptData[];
 }

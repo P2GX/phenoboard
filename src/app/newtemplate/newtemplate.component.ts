@@ -67,7 +67,6 @@ export class NewTemplateComponent {
   dialogTitle = signal('');
   dialogIsMelded = signal(false);
 
-  digenicTemplate = false;
   meldedTemplate = false;
   mendelianTemplate = false;
 
@@ -92,7 +91,6 @@ export class NewTemplateComponent {
     this.resetCohort();
     this.mendelianTemplate = true;
     this.meldedTemplate = false;
-    this.digenicTemplate = false;
     this.collectedEntries = [];
     this.openCohortDialog('Create Mendelian Cohort', false);
   }
@@ -100,14 +98,10 @@ export class NewTemplateComponent {
   melded(): void {
     this.mendelianTemplate = false;
     this.meldedTemplate = true;
-    this.digenicTemplate = false;
     this.collectedEntries = [];
     this.openCohortDialog('Create Melded Cohort', true);
   }
 
-  digenic(): void {
-    alert('digenic template not currently implemented');
-  }
 
   openCohortDialog(title: string, isMelded: boolean) {
     this.dialogTitle.set(title);
@@ -182,7 +176,6 @@ export class NewTemplateComponent {
   resetCohort(): void {
     this.mendelianTemplate = false;
     this.meldedTemplate = false;
-    this.digenicTemplate = false;
     this.pendingCohort.set(null);
     this.cohortType.set(null);
     this.cohortService.clearCohortData();
@@ -217,14 +210,6 @@ export class NewTemplateComponent {
       helpLines: [
         'A clinical presentation resulting from two or more independent genetic diagnoses.',
       ],
-    },
-    {
-      id: 'digenic',
-      label: 'Digenic',
-      action: () => this.digenic(),
-      disabled: true,
-      helpTitle: 'Digenic Inheritance',
-      helpLines: ['Support for digenic disease curation has not yet been implemented.'],
     },
   ];
 }

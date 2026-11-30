@@ -49,6 +49,31 @@
             )
           </span>
         }
+        @if (addingGeneIndex() !== i) {
+          <button type="button" class="acronym-btn acronym-btn--edit acronym-btn--wide"
+            title="Add another gene (e.g., for a digenic case)" aria-label="Add gene"
+            (click)="startAddGene(i)">+ gene</button>
+        } @else {
+          <div class="acronym-edit add-gene-form">
+            <input placeholder="Gene symbol"
+                  [ngModel]="newGeneSymbol()" (ngModelChange)="newGeneSymbol.set($event)"
+                  (keydown.enter)="lookupGene()" (keydown.escape)="cancelAddGene()" />
+            <button type="button" class="acronym-btn acronym-btn--lookup acronym-btn--wide"
+                    (click)="lookupGene()"
+                    [disabled]="geneLookupLoading() || !newGeneSymbol().trim()">
+              {{ geneLookupLoading() ? 'Looking up…' : 'Look up' }}
+            </button>
+            <input placeholder="HGNC ID" [ngModel]="newGeneHgncId()" (ngModelChange)="newGeneHgncId.set($event)" />
+            <input placeholder="Transcript" [ngModel]="newGeneTranscript()" (ngModelChange)="newGeneTranscript.set($event)" />
+            <button type="button" class="acronym-btn acronym-btn--confirm" title="Add gene" aria-label="Add gene"
+                    [disabled]="!canSubmitGene()" (click)="submitAddGene()">✓</button>
+            <button type="button" class="acronym-btn acronym-btn--cancel" title="Cancel" aria-label="Cancel"
+                    (click)="cancelAddGene()">✕</button>
+            @if (geneLookupError()) {
+              <span class="gene-error">{{ geneLookupError() }}</span>
+            }
+          </div>
+        }
       </li>
     }
   </ul>

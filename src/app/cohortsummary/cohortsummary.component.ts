@@ -10,6 +10,7 @@ import { PmidDialogComponent } from '../util/pmidvis/pmid-dialog.component';
 import { FormsModule } from '@angular/forms';
 import { MoiSummaryDialogComponent } from '../moi-summary-dialog/moi-summary-dialog.component';
 import { DocumentButtonComponent } from 'ng-hpo-uikit';
+import { ConfigService } from '../services/config.service';
 
 
 /* Display a summary of the salient characteristics of the Cohort */
@@ -23,6 +24,7 @@ import { DocumentButtonComponent } from 'ng-hpo-uikit';
 export class CohortSummaryComponent {
   cohort = input.required<CohortData>();
   private cohortService = inject(CohortDtoService);
+  private configService = inject(ConfigService);
   showPmid = signal<boolean>(false);
   citations = computed(() => {
     return this.cohortService.getAllPmids();
@@ -42,6 +44,18 @@ export class CohortSummaryComponent {
   updateDiseaseLabel = output<{ diseaseIndex: number; label: string }>();
   editingDiseaseIndex = signal<number | null>(null);
   diseaseLabelInput = signal('');
+
+    /* Add another gene (e.g., for a possible digenic individual) to a disease */
+  addGene = output<{ diseaseIndex: number; gene: GeneTranscriptData }>();
+  addingGeneIndex = signal<number | null>(null);
+  newGeneSymbol = signal('');
+  newGeneHgncId = signal('');
+  newGeneTranscript = signal('');
+  geneLookupLoading = signal(false);
+  geneLookupError = signal('');
+  canSubmitGene = computed(
+    () => !!(this.newGeneSymbol().trim() && this.newGeneHgncId().trim() && this.newGeneTranscript().trim()),
+  );
 
 
   /* return the total count of distinct variants */
@@ -140,5 +154,52 @@ export class CohortSummaryComponent {
     if (!label) { return; }
     this.updateDiseaseLabel.emit({ diseaseIndex: index, label });
     this.editingDiseaseIndex.set(null);
+  }
+
+
+
+  startAddGene(index: number): void {
+    this.newGeneSymbol.set('');
+    this.newGeneHgncId.set('');
+    this.newGeneTranscript.set('');
+    this.geneLookupError.set('');
+    this.addingGeneIndex.set(index);
+  }
+
+  cancelAddGene(): void {
+    this.addingGeneIndex.set(null);
+  }
+
+  /* Fill the HGNC ID and MANE transcript from the symbol (same lookup as the new-cohort dialog) */
+  async lookupGene(): Promise<void> {
+    const symbol = this.newGeneSymbol().trim();
+    if (!symbol) return;
+    this.geneLookupLoading.set(true);
+    this.geneLookupError.set('');
+    try {
+      const result = await this.configService.fetchHgncData(symbol);
+      this.newGeneHgncId.set(result.hgncId);
+      this.newGeneTranscript.set(result.maneSelect);
+    } catch (e) {
+      this.newGeneHgncId.set('');
+      this.newGeneTranscript.set('');
+      this.geneLookupError.set(`Could not find data for symbol: ${symbol}`);
+    } finally {
+      this.geneLookupLoading.set(false);
+    }
+  }
+
+  submitAddGene(): void {
+    const index = this.addingGeneIndex();
+    if (index === null || !this.canSubmitGene()) return;
+    this.addGene.emit({
+      diseaseIndex: index,
+      gene: {
+        geneSymbol: this.newGeneSymbol().trim(),
+        hgncId: this.newGeneHgncId().trim(),
+        transcript: this.newGeneTranscript().trim(),
+      },
+    });
+    this.addingGeneIndex.set(null);
   }
 }

@@ -4,6 +4,7 @@
     [cohort]="cohort"
     (updateAcronym)="handleAcronym($any($event))"
     (updateMoi)="handleMoi($any($event))"
+    (addGene)="handleAddGene($event)"
     (updateDiseaseLabel)="handleDiseaseLabel($event)"/>
   } @else {
     <p>Cohort not initialized.</p>
@@ -121,6 +122,11 @@
                             [ngClass]="allele.validated ? 'allele-dot-valid' : 'allele-dot-invalid'"
                             [title]="allele.validated ? 'Validated' : 'Not validated'"
                           ></span>
+                          @if (allele.isAdditionalGene) {
+                            <span class="allele-gene-badge" [title]="'Variant in additional gene ' + allele.geneSymbol">
+                              {{ allele.geneSymbol }}
+                            </span>
+                          }
                           <span class="cursor-pointer">
                             {{ allele.shortDisplay }}
                           </span>

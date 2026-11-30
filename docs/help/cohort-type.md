@@ -17,6 +17,10 @@ Multiple genetic diagnoses (MGDs) are increasingly being recognized in individua
 
 In Phenoblend, Mendelian disorders are specified by ombinations of [OMIM](https://omim.org) identifiers.
 
+## Digenic cases
+
+Phenoboard does not have a separate cohort type for digenic cases. If some individuals in a Mendelian cohort carry a variant in a second gene that contributes to the same disease, add that gene to the cohort and enter the variant for those individuals. See [Digenic and multi-gene cases](digenic.md).
+
 ## For more information
 
 - [Antonarakis SE, Beckmann JS. Mendelian disorders deserve more attention. Nat Rev Genet. 2006](https://pubmed.ncbi.nlm.nih.gov/16534515/)
