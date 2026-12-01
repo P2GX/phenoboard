@@ -102,6 +102,11 @@ export class CellReviewComponent implements AfterViewInit {
     }
   }
 
+  confirmAll(): void {
+    this.dialogEl?.nativeElement.close();
+    this.closed.emit(this.allMinedCells());
+  }
+
   handleExcludeTerm(term: { id: string; label: string }): void {
     this.allMinedCells.update((cells) => {
       const newCells = [...cells];
