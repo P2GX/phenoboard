@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, afterNextRender, computed, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, afterNextRender, computed, effect, input, output, signal, viewChild } from '@angular/core';
 import { HpoTermDuplet } from '@workspace/ui';
 import { OnsetConflict, OnsetResolution } from '../models/repo_qc';
 
@@ -28,7 +28,14 @@ export class OnsetConflictDialogComponent {
     afterNextRender(()=> {
         const el = this.dialogRef()?.nativeElement;
         if (el && !el.open) el.showModal();
-    })
+    });
+    effect(() => {
+      const defaults: Record<string, string> = {};
+      for (const g of this.groups()) {
+        if (!g.candidates.some(c => c.onset === null)) defaults[g.key] = '__discard__';
+      }
+      this.choice.update(c => ({ ...defaults, ...c }));
+    });
   }
 
   groups = computed<Group[]>(() => {
@@ -60,6 +67,10 @@ export class OnsetConflictDialogComponent {
       moveTo: this.choice()[g.key] === '__discard__' ? null : this.choice()[g.key],
     })));
     this.dialogRef()?.nativeElement.close();
+  }
+
+  specificHasOnset(g: Group): boolean {
+    return g.candidates.some(c => c.onset !== null);
   }
 
   cancel() {

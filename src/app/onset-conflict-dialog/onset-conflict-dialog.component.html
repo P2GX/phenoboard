@@ -16,15 +16,24 @@
           {{ g.redundant.hpoLabel }} ({{ g.redundant.hpoId }}), onset <b>{{ g.onset }}</b>
         </div>
         <select class="form-control"
-                [value]="choice()[g.key]"
                 (change)="pick(g.key, $any($event.target).value)">
-          <option value="" disabled>Choose…</option>
+          <option value="" disabled [selected]="!choice()[g.key]">Choose…</option>
           @for (c of g.candidates; track c.term.hpoId) {
             @if (c.onset === null) {
-              <option [value]="c.term.hpoId">Move onset to {{ c.term.hpoLabel }}</option>
+              <option [value]="c.term.hpoId" [selected]="choice()[g.key] === c.term.hpoId">
+                Move onset to {{ c.term.hpoLabel }}
+              </option>
             }
           }
-          <option value="__discard__">Discard the onset</option>
+          @if (specificHasOnset(g)) {
+            <option value="__discard__" [selected]="choice()[g.key] === '__discard__'">
+              Keep onset of specific term only (drop {{ g.redundant.hpoLabel }} onset)
+            </option>
+          } @else {
+            <option value="__discard__" [selected]="choice()[g.key] === '__discard__'">
+              Discard the onset
+            </option>
+          }
         </select>
         @for (c of g.candidates; track c.term.hpoId) {
           @if (c.onset !== null) {
