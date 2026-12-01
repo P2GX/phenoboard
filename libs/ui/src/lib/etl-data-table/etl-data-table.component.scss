@@ -6,6 +6,23 @@
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   background: #ffffff;
+
+  // always visible thin scroll bars
+  &::-webkit-scrollbar {
+    height: 10px;
+    width: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 5px;
+    border: 2px solid #f1f5f9;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+  }
 }
 
 

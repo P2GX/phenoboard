@@ -1,9 +1,9 @@
-.hpo-modal {
+.mapping-modal {
   border: none;
   border-radius: 8px;
   padding: 0;
-  width: 550px;
-  max-width: 90vw;
+  width: 850px;
+  max-width: 95vw;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
   
   &::backdrop {
@@ -63,8 +63,8 @@
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  padding: 12px 16px;
-  gap: 16px;
+  padding: 8px 12px;
+  gap: 12px;
   transition: border-color 0.15s ease;
 
   &:hover {
@@ -73,7 +73,7 @@
 }
 
 .card-header {
-  flex: 1;
+  flex: 1 1 250px;
   min-width: 0; /* Ensures clean text truncation properties */
 }
 
@@ -91,19 +91,19 @@
 .tile-options-group {
   display: flex;
   background: #e2e8f0;
-  padding: 3px;
+  padding: 2px;
   border-radius: 6px;
-  gap: 2px;
+  gap: 1px;
 }
 
 .tile-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
   border: none;
   background: transparent;
-  padding: 6px 14px;
-  font-size: 13px;
+  padding: 4px 8px;
+  font-size: 12px;
   font-weight: 500;
   border-radius: 4px;
   cursor: pointer;
@@ -111,7 +111,7 @@
   transition: all 0.15s ease;
 
   .tile-icon {
-    font-size: 14px;
+    font-size: 12px;
     font-weight: bold;
   }
 

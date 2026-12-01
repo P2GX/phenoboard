@@ -1,4 +1,4 @@
-<dialog #nativeMappingDialog class="hpo-modal" (cancel)="cancel()">
+<dialog #nativeMappingDialog class="mapping-modal" (cancel)="cancel()">
   <div class="modal-content">
     <header class="modal-header">
       <h3>Map Value Symbols for: {{ header() }}</h3>
@@ -18,7 +18,7 @@
               <button
                 type="button"
                 class="tile-btn observed-tile"
-                [class.active]="currentCellValue(value).type === 'Observed'"
+                [class.active]="currentCellValue(value).type === 'Observed' || currentCellValue(value).type === 'OnsetAge'"
                 (click)="setQuickState(value, 'Observed')">
                 <span class="tile-icon">✓</span>
                 <span class="tile-label">Observed</span>

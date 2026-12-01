@@ -134,8 +134,8 @@
     <div class="mapping-container">
       <app-hpo-mapping-step
         [header]="columnTitle()"
-        [hpoLabel]="bestHpoMatch()?.label ?? 'Custom Term'"
-        [hpoId]="bestHpoMatch()?.id ?? ''"
+        [hpoLabel]="selectedHpoTerm()?.hpoLabel ?? 'Custom Term'"
+        [hpoId]="selectedHpoTerm()?.hpoId ?? ''"
         [uniqueValues]="uniqueValuesToMap()"
         (mappingConfirmed)="onMappingCompleted($event)"
         (cancelled)="onMappingCompleted(null)"
