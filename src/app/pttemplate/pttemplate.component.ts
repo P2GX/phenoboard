@@ -161,27 +161,6 @@ export class PtTemplateComponent {
   focusedPmid = signal<string | null>(null);
   currentHpoLabel = signal<string>('');
 
-  /* Extract the filtered rows from our model after any change. */
-  filteredRows = computed(() => {
-    const cohort = this.cohortData();
-    if (!cohort) return [];
-    const mode = this.filterMode();
-    const allRows = cohort.rows;
-    switch (mode) {
-      case 'single': {
-        const row = this.focusedRow();
-        return row ? [row] : allRows;
-      }
-      case 'pmid': {
-        const pmid = this.focusedPmid();
-        return pmid ? allRows.filter((r) => r.individualData.pmid === pmid) : allRows;
-      }
-      case 'all':
-      default:
-        return allRows;
-    }
-  });
-
   rowMapById = computed(() => {
     const map = new Map<string, RowData>();
     for (const row of this.filteredRows()) {
@@ -205,6 +184,8 @@ export class PtTemplateComponent {
   focusedHpoIndex: number | null = null;
   hpoFocusRange = 0; // number of columns to each side
   cohortAcronymInput = '';
+
+
 
   public rowInfoKey: string | null = null;
   rowInfoVisible = false;
@@ -876,9 +857,7 @@ export class PtTemplateComponent {
   // Just show the row that the user clicks on
   focusOnSingleRow(): void {
     if (!this.contextRowId) return;
-    const row = this.rowMapById().get(this.contextRowId);
-    if (!row) return;
-    this.focusedRow.set(row);
+    this.focusedRowId.set(this.contextRowId);
     this.filterMode.set('single');
     this.contextMenuVisible = false;
     this.individualContextMenuVisible = false;
@@ -907,6 +886,26 @@ export class PtTemplateComponent {
     const frows = this.filteredRows().map((row) => this.getIndividualKey(row.individualData));
     return new Set(frows);
   });
+
+    // id of row we are focussing on (just one row is shown)
+  focusedRowId = signal<string | null>(null);
+  filteredRows = computed(() => {
+  const cohort = this.cohortData();
+  if (!cohort) return [];
+  const allRows = cohort.rows;
+  switch (this.filterMode()) {
+    case 'single': {
+      const id = this.focusedRowId();
+      const row = id ? allRows.find(r => getRowId(r.individualData) === id) : undefined;
+      return row ? [row] : allRows;
+    }
+    case 'pmid': {
+      const pmid = this.focusedPmid();
+      return pmid ? allRows.filter((r) => r.individualData.pmid === pmid) : allRows;
+    }
+    default: return allRows;
+  }
+});
 
   showInfoForRow(rowId: string | null, event: MouseEvent): void {
     this.individualContextMenuVisible = false;
