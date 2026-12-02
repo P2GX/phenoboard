@@ -5,7 +5,7 @@ dialog.cell-review-modal {
   border-radius: 8px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   width: 100%;
-  max-width: 700px;
+  max-width: min(960px, 96vw);
 }
 
 dialog.cell-review-modal::backdrop {
@@ -19,23 +19,23 @@ dialog.cell-review-modal:not([open]) {
 
 .dialog-content {
   background: #ffffff;
-  padding: 24px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  max-height: 85vh;
+  max-height: 90vh;
 }
 
 .review-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
   border-bottom: 1px solid #e5e7eb;
-  padding-bottom: 12px;
+  padding-bottom: 8px;
 
   h2 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.05rem;
     font-weight: 600;
     color: #1f2937;
   }
@@ -75,8 +75,8 @@ dialog.cell-review-modal:not([open]) {
 }
 
 .dialog-actions {
-  margin-top: 20px;
-  padding-top: 12px;
+  margin-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid #e5e7eb;
   display: flex;
   justify-content: flex-end;

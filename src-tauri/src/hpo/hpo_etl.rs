@@ -88,7 +88,12 @@ fn mined_cell_to_string(cell: &MinedCell) -> String {
     for mt in &cell.mapped_term_list {
         let onset = mt.onset.to_string();
         let status = mt.status.to_string();
-        items.push(format!("{}-{}-{}", mt.hpo_id, status, onset));
+        let mods = mt.modifiers.join("|");
+        if mods.is_empty() {
+            items.push(format!("{}-{}-{}", mt.hpo_id, status, onset));
+        } else {
+            items.push(format!("{}-{}-{}-{}", mt.hpo_id, status, onset, mods));
+        }
     }
     items.join(";")
 }

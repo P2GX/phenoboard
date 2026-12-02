@@ -10,10 +10,10 @@
   <table class="compact-table">
     <thead>
       <tr>
-        <th>Term</th>
-        <th>HPO id</th>
+        <th>HPO Term</th>
         <th class="text-right">Status</th>
         <th class="text-right">Onset</th>
+        <th class="text-right">Modifiers</th>
       </tr>
     </thead>
     <tbody>
@@ -21,8 +21,6 @@
         <tr>
           <td class="term-label">
             <strong>{{ term.hpoLabel || 'Unknown Term' }}</strong>
-          </td>
-          <td>
             <span class="hpo-id-badge">{{ term.hpoId }}</span>
           </td>
           <td class="action-col">
@@ -53,28 +51,48 @@
             </div>
             </td>
              <td class="action-col">
-              <div class="onset-group" [class.has-onset]="term.onset && term.onset !== 'na'">
-                <select
-                  #onsetSelect
-                  (change)="updateOnset(term, onsetSelect.value)"
-                  class="onset-select"
-                >
-                  @for (option of availableOnsetTerms; track option) {
-                    <option [value]="option" [selected]="option === term.onset">
-                      {{ option }}
-                    </option>
-                  }
-                </select>
-                <button
-                  type="button"
-                  (click)="addOnsetString(term)"
-                  class="add-onset-btn"
-                  title="Add Custom Onset"
-                >
-                  +
-                </button>
-              </div>
-                </td>
+                  <div class="onset-group" [class.has-onset]="term.onset && term.onset !== 'na'">
+                    <select
+                      #onsetSelect
+                      (change)="updateOnset(term, onsetSelect.value)"
+                      class="onset-select"
+                    >
+                      @for (option of availableOnsetTerms; track option) {
+                        <option [value]="option" [selected]="option === term.onset">
+                          {{ option }}
+                        </option>
+                      }
+                    </select>
+                    <button
+                      type="button"
+                      (click)="addOnsetString(term)"
+                      class="add-onset-btn"
+                      title="Add Custom Onset"
+                    >
+                      +
+                    </button>
+                  </div>
+                    </td>
+       <td class="mod-col">
+  @if (term.status === 'observed') {
+    <div class="mod-cell">
+      @for (m of term.modifiers; track m) {
+        <span class="modifier-chip">{{ getModifierLabel(m) }}
+          <button type="button" class="btn-remove-modifier" aria-label="Remove modifier"
+                  (click)="removeModifier(term, m)">×</button>
+        </span>
+      }
+      <button type="button" class="add-mod-btn" title="Add modifier"
+              (click)="toggleModifierMenu(term.hpoId, $event)">+</button>
+      @if (openModifierFor() === term.hpoId) {
+        <div class="mod-popover" (click)="$event.stopPropagation()">
+          <app-hpo-modifier-menu [cellData]="term" [filterFn]="filterModifiers"
+            [initFn]="initModifiers" (modifierSelected)="addModifier(term, $event); openModifierFor.set(null)" />
+        </div>
+      }
+    </div>
+  }
+</td>
         </tr>
       }
     </tbody>

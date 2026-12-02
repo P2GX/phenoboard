@@ -117,6 +117,7 @@ export class CellReviewComponent implements AfterViewInit {
         hpoLabel: term.label,
         status: ClinicalStatus.Excluded,
         onset: 'na',
+        modifiers: []
       };
 
       current.mappedTermList = [...(current.mappedTermList || []), newExcludedTerm];
@@ -139,6 +140,7 @@ export class CellReviewComponent implements AfterViewInit {
           hpoLabel: term.label,
           status: ClinicalStatus.Excluded,
           onset: 'na',
+          modifiers: []
         }));
       current.mappedTermList = [...(current.mappedTermList || []), ...newExclusions];
       newCells[this.currentIndex()] = current;

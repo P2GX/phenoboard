@@ -47,7 +47,9 @@ pub struct MappedTerm {
     hpo_id: String,
     hpo_label: String,
     status: ClinicalStatus,
-    onset: String
+    onset: String,
+    #[serde(default)]
+    modifiers: Vec<String>, // HPO ids for modifier terms
 }
 
 impl MappedTerm {
@@ -56,7 +58,8 @@ impl MappedTerm {
             hpo_id: hpo_id.to_string(), 
             hpo_label: hpo_label.to_string(), 
             status: ClinicalStatus::Observed, 
-            onset: "na".to_string()
+            onset: "na".to_string(),
+            modifiers: Vec::new(),
         }
     }
 }

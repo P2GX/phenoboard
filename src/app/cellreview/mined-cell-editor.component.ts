@@ -6,6 +6,9 @@ import { AgeService } from 'ng-hpo-uikit';
 import { AddageComponent } from '../addages/addage.component';
 import { IconComponent } from 'ng-hpo-uikit';
 import { ApplicationRef, ComponentRef, createComponent, EnvironmentInjector } from '@angular/core';
+import { HpoModifierMenuComponent } from '../../../libs/ui/src/lib/modifier-menu/hpo-modifier-menu';
+import { HpoModifierService } from '../services/hpo_modifier_service';
+
 
 @Component({
   selector: 'app-mined-cell-editor',
@@ -13,8 +16,9 @@ import { ApplicationRef, ComponentRef, createComponent, EnvironmentInjector } fr
   imports: [
     CommonModule,
     FormsModule,
-    IconComponent
-  ],
+    IconComponent,
+    HpoModifierMenuComponent
+],
   templateUrl: './mined-cell-editor.component.html',
   styleUrls: ['./mined-cell-editor.component.scss'],
 })
@@ -30,11 +34,18 @@ export class MinedCellEditorComponent {
   private appRef = inject(ApplicationRef);
   private injector = inject(EnvironmentInjector);
   private elementRef = inject(ElementRef);
+  private modifierService = inject(HpoModifierService);
 
   // Active status menu open state tracker per term (keyed by hpoId)
   activeMenuId = signal<string | null>(null);
   // Help menu open state tracker
   isHelpOpen = signal(false);
+
+  filterModifiers = (q: string) => this.modifierService.filterLocalTerms(q);
+  initModifiers = () => this.modifierService.ensureModifiersLoaded();
+  getModifierLabel = (id: string) => this.modifierService.getModifierLabel(id);
+
+  openModifierFor = signal<string | null>(null);
 
   readonly observedTerms = computed(() =>
     this.cell()?.mappedTermList.filter((t) => t.status !== 'excluded'),
@@ -54,6 +65,7 @@ export class MinedCellEditorComponent {
     if (!this.elementRef.nativeElement.contains(event.target)) {
       this.activeMenuId.set(null);
       this.isHelpOpen.set(false);
+      this.openModifierFor.set(null);
     }
   }
 
@@ -67,6 +79,11 @@ export class MinedCellEditorComponent {
     event.stopPropagation();
     this.activeMenuId.set(null);
     this.isHelpOpen.update((val) => !val);
+  }
+
+  toggleModifierMenu(id: string, e: MouseEvent) {
+    e.stopPropagation();
+    this.openModifierFor.update((c) => (c === id ? null : id));
   }
 
   updateStatus(term: MappedTerm, newStatus: string): void {
@@ -130,5 +147,23 @@ export class MinedCellEditorComponent {
       };
       this.cellChange.emit(updatedCell);
     });
+  }
+
+
+  private patchTerm(term: MappedTerm, patch: Partial<MappedTerm>): void {
+    const cell = this.cell();
+    if (!cell) return;
+    this.cellChange.emit({
+      ...cell,
+      mappedTermList: cell.mappedTermList.map((t) =>
+        t.hpoId === term.hpoId ? { ...t, ...patch } : t),
+    });
+  }
+  addModifier(term: MappedTerm, id: string): void {
+    if (term.modifiers.includes(id)) return;
+    this.patchTerm(term, { modifiers: [...term.modifiers, id] });
+  }
+  removeModifier(term: MappedTerm, id: string): void {
+    this.patchTerm(term, { modifiers: term.modifiers.filter((m) => m !== id) });
   }
 }

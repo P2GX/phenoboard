@@ -136,6 +136,7 @@ export interface MappedTerm {
   hpoLabel: string;
   status: ClinicalStatus;
   onset: string; 
+  modifiers: string[];
 }
 
 export interface MinedCell {
