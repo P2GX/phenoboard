@@ -19,3 +19,14 @@
   color: #94a3b8; 
   font-style: italic;
 }
+
+.moi-badge__cite {
+  margin-left: 6px;
+  padding-left: 6px;
+  border-left: 1px solid #bfdbfe;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.moi-badge__cite--missing {
+  color: #b91c1c;   // makes absent citations stand out while you check for errors
+}

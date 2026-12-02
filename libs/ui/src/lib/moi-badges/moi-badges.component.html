@@ -1,7 +1,10 @@
 <div class="moi-badges">
   @for (moi of modeOfInheritanceList(); track moi.hpoId) {
-    <span class="moi-badge" [title]="moi.hpoLabel">
+    <span class="moi-badge" [title]="moi.hpoLabel + ' — ' + (moi.citation || 'no citation')">
       {{ moi.hpoLabel }}
+      <span class="moi-badge__cite" [class.moi-badge__cite--missing]="!moi.citation">
+        {{ moi.citation || 'no PMID' }}
+      </span>
     </span>
   } @empty {
     <span class="moi-badges__empty">No inheritance set</span>

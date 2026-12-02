@@ -3,6 +3,8 @@ import {
   computed,
   EventEmitter,
   inject,
+  input,
+  OnInit,
   Output,
   signal,
   viewChild,
@@ -30,10 +32,11 @@ interface MoiTerm {
   standalone: true,
   imports: [FormsModule, PubmedComponent],
 })
-export class MoiSelector {
+export class MoiSelector implements OnInit {
   private notificationService = inject(NotificationService);
   private pmidService = inject(PmidService);
 
+  existing = input<ModeOfInheritance[]>([]);
   @Output() moiChange = new EventEmitter<ModeOfInheritance[]>();
 
   showMoi: WritableSignal<boolean> = signal(true);
@@ -52,6 +55,13 @@ export class MoiSelector {
     { id: 'HP:0034341', label: 'Pseudoautosomal recessive inheritance', selected: false },
     { id: 'HP:0001442', label: 'Typified by somatic mosaicism', selected: false },
   ]);
+
+  ngOnInit(): void {
+    const byId = new Map(this.existing().map((m) => [m.hpoId, m.citation]));
+    this.moiTerms.update((cur) =>
+      cur.map((t) => (byId.has(t.id) ? { ...t, selected: true, pmid: byId.get(t.id) } : t)),
+    );
+  }
 
   existingPmids = computed(() => {
     const allDtos = this.pmidService.pmidsSignal();
