@@ -53,9 +53,6 @@ $border-light: #e2e8f0;
     background-color: #fffbeb;
     border-color: #fde68a;
     color: #92400e;
-    mat-icon {
-      color: $amber-600;
-    }
   }
 
   .alert-title {
@@ -796,61 +793,7 @@ th {
   background-color: #10b981;
 }
 
-.hpo-button {
-  @apply flex items-center gap-1 px-2 py-1 rounded border bg-gray-50 text-[11px] transition-colors;
-  &.has-terms {
-    @apply bg-blue-50 border-blue-200 text-blue-700 font-bold;
-  }
-}
 
-.hpo-button:hover {
-  background: #f3f4f6;
-  border-color: #9ca3af;
-}
-
-.hpo-button.has-terms {
-  border-color: #10b981;
-  background: #f0fdf4;
-}
-
-.hpo-button.has-terms:hover {
-  background: #dcfce7;
-}
-
-.hpo-button .icon {
-  font-size: 14px;
-}
-
-.hpo-button .badge {
-  background: #10b981;
-  color: white;
-  border-radius: 10px;
-  padding: 2px 6px;
-  font-size: 11px;
-  font-weight: 600;
-  min-width: 18px;
-  text-align: center;
-}
-
-.hpo-button .clear-btn {
-  background: #ef4444;
-  color: white;
-  border-radius: 50%;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background 0.2s;
-  margin-left: auto;
-}
-
-.hpo-button .clear-btn:hover {
-  background: #dc2626;
-}
 
 /* Custom tooltip styling for HPO terms */
 ::ng-deep .hpo-tooltip-custom {
@@ -944,12 +887,14 @@ button {
 }
 
 .btn-primary {
-  background: #007acc;
-  color: white;
-}
+  background: #2563eb;              // blue-600
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 
-.btn-primary:hover {
-  background: #005fa3;
+  &:hover {
+    background: #1d4ed8;            // blue-700
+  }
 }
 
 .btn-secondary {
@@ -1060,19 +1005,8 @@ button {
   cursor: pointer;
 }
 
-.menu-list li mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-  color: #6b7280;
-}
-
 .menu-list li:hover {
   background: linear-gradient(135deg, #667eea, #764ba2) !important;
-  color: white !important;
-}
-
-.menu-list li:hover mat-icon {
   color: white !important;
 }
 

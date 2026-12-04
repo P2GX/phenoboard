@@ -59,6 +59,7 @@
         [columns]="this.etl_service.etlDto()!.table.columns"
         [colAforMerge]="colAforMerge()"
         [colBforMerge]="colBforMerge()"
+        [colStartForCollapse]="colStartForCollapse()"
         (headerContextMenuRequested)="openHeaderMenu($event)"
         (cellContextMenuRequested)="openCellMenu($event)"
         (cellDoubleClicked)="onCellDoubleClicked($event)"

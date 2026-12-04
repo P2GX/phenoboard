@@ -1,6 +1,6 @@
 {
   "name": "phenoboard",
-  "version": "0.6.102",
+  "version": "0.6.103",
   "scripts": {
     "ng": "ng",
     "start": "nx serve phenoboard --port 1420",

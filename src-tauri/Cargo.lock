@@ -3416,7 +3416,7 @@ dependencies = [
 
 [[package]]
 name = "phenoboard"
-version = "0.6.102"
+version = "0.6.103"
 dependencies = [
  "dirs 7.0.0",
  "fenominal",
