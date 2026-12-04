@@ -1528,15 +1528,25 @@ export class TableEditorComponent {
           columnType: EtlColumnType.Raw, // Reset so user can re-classify the merged result
         },
         values: colA.values.map((cell, i) => {
-          const valA = cell.original ?? '';
-          const valB = colB.values[i]?.original ?? '';
-          const mergedValue = labelAB
-            ? `(A) ${valA} ${sep} (B) ${valB}`.trim()
-            : `${valA}${sep}${valB}`.trim();
+          const valA = cellText(cell);
+          const valB = cellText(colB.values[i]);
+          const hasA = !isBlankCell(cell);
+          const hasB = !isBlankCell(colB.values[i]);
+          let merged: string;
+          if (labelAB) {
+            const parts: string[] = [];
+            if (hasA) parts.push(`(A) ${valA}`);
+            if (hasB) parts.push(`(B) ${valB}`);
+            merged = parts.join(sep);
+          } else {
+            merged = [hasA ? valA : '', hasB ? valB : ''].filter((s) => s !== '').join(sep);
+          }
           return {
             ...cell,
-            original: mergedValue,
+            original: merged || 'na',
+            current: '',
             status: EtlCellStatus.Transformed,
+            error: undefined,
           };
         }),
       };
