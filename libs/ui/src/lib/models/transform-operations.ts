@@ -191,7 +191,8 @@ export const TRANSFORM_CATEGORIES: TransformCategory[] = [
 export const MenuLabels = {
   IGNORE_RESET: 'Ignore/Reset',
   TRANSFORM_COLUMN: 'Transform Column',
-  MERGE_COLUMNS: 'Merge Columns', // sits inside Transform Column
+  MERGE_COLUMNS: 'Merge Columns', 
+  COLLAPSE_COLUMNS: 'Collapse Columns', 
 } as const;
 
 export const MERGE_ACTIONS = [
@@ -309,3 +310,38 @@ export function toCellValue(annotation: PolishedHpoAnnotation): CellValue {
 
   return modifiers ? { ...inner, modifiers } : inner;
 }
+
+
+/** Text of a cell as displayed. Freshly loaded cells have current === '' and the text in original. */
+export function cellText(cell?: EtlCellValue): string {
+  return (cell?.current || cell?.original || '').trim();
+}
+
+/** The Excel loader writes the literal "na" for empty cells, so "na" counts as empty. */
+export function isBlankCell(cell?: EtlCellValue): boolean {
+  const t = cellText(cell).toLowerCase();
+  return t === '' || t === 'na';
+}
+
+/** Only raw columns can be "empty": the HPO text-mining column is always empty until used. */
+export function emptyColumnIndices(columns: ColumnDto[]): number[] {
+  return columns.flatMap((c, i) =>
+    c.header.columnType === EtlColumnType.Raw &&
+    c.values.length > 0 &&
+    c.values.every((v) => isBlankCell(v))
+      ? [i]
+      : [],
+  );
+}
+
+export function emptyRowIndices(columns: ColumnDto[]): number[] {
+  const n = Math.max(0, ...columns.map((c) => c.values.length));
+  return Array.from({ length: n }, (_, i) => i).filter((i) =>
+    columns.every((c) => isBlankCell(c.values[i])),
+  );
+}
+
+export const COLLAPSE_ACTIONS = [
+  { action: 'SET_START', label: 'Mark as first column of block' },
+  { action: 'EXECUTE',   label: 'Collapse columns from marked start to here' },
+] as const;

@@ -1,6 +1,7 @@
 import { afterNextRender, Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
+  COLLAPSE_ACTIONS,
   MenuLabels, MERGE_ACTIONS, PROCESS_AS_CATEGORY, TRANSFORM_CATEGORIES,
   TransformLabels, TransformType,
 } from '../models/transform-operations';
@@ -23,6 +24,9 @@ export class ColumnContextMenuComponent {
   readonly transformCategories = TRANSFORM_CATEGORIES;
   readonly mergeActions = MERGE_ACTIONS;
   readonly annotateVariants = TransformType.ANNOTATE_VARIANTS;
+  readonly collapseActions = COLLAPSE_ACTIONS;
+  collapseStart = input<number | null>(null);          // lets the menu hide "Collapse…" until a start is marked
+  collapseActionRequested = output<'SET_START' | 'EXECUTE'>();
   // Column Metadata context
   headerOriginalName = input<string>('');
   columnType = input<string>('');

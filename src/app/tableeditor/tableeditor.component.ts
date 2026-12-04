@@ -27,7 +27,11 @@ import {
   ConfirmDialogData,
   ConfirmDialogComponent,
   ConstantColumnData,
-  EtlDto
+  EtlDto,
+  cellText,
+  isBlankCell,
+  emptyColumnIndices,
+  emptyRowIndices
 } from '@workspace/ui';
 import {
   ColumnDto,
@@ -235,11 +239,21 @@ export class TableEditorComponent {
   /** These are transformations that we can apply to a column while editing. They appear on right click */
   transformOptions = Object.values(TransformType);
 
+  emptyColumnCount = computed(() =>
+    emptyColumnIndices(this.etl_service.etlDto()?.table.columns ?? []).length,
+  );
+  emptyRowCount = computed(() =>
+    emptyRowIndices(this.etl_service.etlDto()?.table.columns ?? []).length,
+  );
+
   /** Reset if user clicks outside of defined elements. */
   @HostListener('document:click')
   onClickAnywhere(): void {
     this.editModalVisible.set(false);
   }
+
+  colStartForCollapse = signal<number | null>(null);
+  collapseSeparator = signal<string>(';');
 
   // Row-oriented data for template iteration
   displayRows: Signal<EtlCellValue[][]> = computed(() => {
@@ -1908,4 +1922,93 @@ export class TableEditorComponent {
       this.triggerInlineCellEdit(eventData);
     }
   }
+
+  private isBlank(cell?: EtlCellValue): boolean {
+    return !(cell?.current ?? cell?.original ?? '').trim();
+  }
+
+  private snapshotForUndo(): void {
+    const dto = this.etl_service.etlDto();
+    if (!dto) return;
+    this.lastSnapshot.set([...dto.table.columns]);
+    this.undoVisible.set(true);
+    setTimeout(() => this.undoVisible.set(false), 10000);
+  }
+
+  /** Remove rows in which every cell is blank. */
+  deleteEmptyRows(): void {
+    const dto = this.etl_service.etlDto();
+    if (!dto) return;
+    const cols = dto.table.columns;
+    const drop = new Set(emptyRowIndices(cols));
+    if (drop.size === 0) {
+      this.notificationService.showSuccess("No empty rows");
+      return;
+    }
+    const n = Math.max(0, ...cols.map((c) => c.values.length));
+    if (drop.size >= n) {
+      this.notificationService.showError("Refusing to delete: this would remove all data");
+      return;
+    }
+    this.snapshotForUndo();
+    this.etl_service.updateColumns(
+      cols.map((c) => ({ ...c, values: c.values.filter((_, i) => !drop.has(i)) })),
+    );
+    this.notificationService.showSuccess(`Removed ${drop.size} empty row(s).`);
+  }
+
+  /** Remove columns in which every cell is blank. */
+  deleteEmptyColumns(): void {
+    const dto = this.etl_service.etlDto();
+    if (!dto) return;
+    const cols = dto.table.columns;
+    const drop = new Set(emptyColumnIndices(cols));
+    if (drop.size === 0) {
+      this.notificationService.showSuccess("No empty columns");
+      return;
+    }
+    if (drop.size >= cols.length) {
+      this.notificationService.showError("Refusing to delete columns-it would remove the entire table");
+      return;
+    }
+    this.snapshotForUndo();
+    this.etl_service.updateColumns(cols.filter((_,i) => !drop.has(i)));
+    this.notificationService.showSuccess(`Removed ${drop.size} empty columns.`);
+  }
+
+  collapseColumnsTo(end: number): void {
+    const start = this.colStartForCollapse();
+    const dto = this.etl_service.etlDto();
+    if (!dto || start == null) {
+      this.notificationService.showError('Mark the first column of the block first.');
+      return;
+    }
+    const a = Math.min(start, end);
+    const b = Math.max(start, end);
+    if (a === b) {
+      this.notificationService.showWarning('Block contains only one column.');
+      return;
+    }
+    const sep = this.collapseSeparator();
+    const cols = dto.table.columns;
+    const block = cols.slice(a, b + 1);
+    const nRows = Math.max(0, ...cols.map((c) => c.values.length));
+    const values: EtlCellValue[] = Array.from({ length: nRows }, (_, i) => {
+      const text = block
+        .map((c) => c.values[i])
+        .filter((v) => !isBlankCell(v))
+        .map((v) => cellText(v))
+        .join(sep);
+      return { original: text || 'na', current: '', status: RAW };
+    });
+    this.snapshotForUndo();
+    this.etl_service.updateColumns([
+      ...cols.slice(0, a),
+      { ...block[0], values },
+      ...cols.slice(b + 1),
+    ]);
+    this.colStartForCollapse.set(null);
+    this.notificationService.showSuccess(`Collapsed columns ${a} to ${b} into one column.`);
+  }
+
 }

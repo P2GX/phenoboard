@@ -3,7 +3,7 @@ import { ConfigService } from '../services/config.service';
 import { CohortDtoService } from '../services/cohort_dto_service';
 import { DiseaseData } from '../../../libs/ui/src/lib/models/cohort_dto';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ColumnTableDto, EtlCellStatus, EtlDto, fromColumnDto } from '@workspace/ui';
+import { ColumnTableDto, ConfirmDialogData, EtlCellStatus, EtlDto, fromColumnDto, ConfirmDialogComponent } from '@workspace/ui';
 import { EtlSessionService } from '../services/etl_session_service';
 import { IconComponent, NotificationService } from 'ng-hpo-uikit';
 import { defaultPmidDto, PmidDto } from '../models/pmid_dto';
@@ -11,6 +11,7 @@ import { PubmedComponent } from '../pubmed/pubmed.component';
 import { Router } from '@angular/router';
 import { HelpButtonComponent } from 'ng-hpo-uikit';
 import { AppStatusService } from '../services/app_status_service';
+import { emptyColumnIndices, emptyRowIndices } from '@workspace/ui';
 
 export const RAW: EtlCellStatus = 'raw' as EtlCellStatus;
 export const TRANSFORMED: EtlCellStatus = 'transformed' as EtlCellStatus;
@@ -24,7 +25,7 @@ export const ERROR: EtlCellStatus = 'error' as EtlCellStatus;
 @Component({
   selector: 'app-table-editor-header',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, HelpButtonComponent, PubmedComponent, IconComponent],
+  imports: [FormsModule, ReactiveFormsModule, HelpButtonComponent, PubmedComponent, IconComponent, ConfirmDialogComponent],
   templateUrl: './table-editor-header.html',
   styleUrls: ['./table-editor-header.scss'],
 })
@@ -39,6 +40,7 @@ export class TableEditorHeader implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   readonly pubmedModal = viewChild.required(PubmedComponent);
+  loadWarning = signal<ConfirmDialogData | null>(null);
 
   constructor() {
     this.pmidForm = this.fb.group({
@@ -102,9 +104,34 @@ export class TableEditorHeader implements OnInit {
       const dto = fromColumnDto(table);
       this.etl_service.setEtlDto(dto);
       this.etl_service.setDisease(diseaseData);
+      const emptyCols = emptyColumnIndices(table.columns);
+      const emptyRows = emptyRowIndices(table.columns);
+      if (emptyCols.length > 0 || emptyRows.length > 0) {
+        this.loadWarning.set({
+          title: 'Empty columns/rows in loaded file',
+          message:
+            `The file has ${emptyCols.length} empty column(s) and ${emptyRows.length} empty row(s). ` +
+            `Empty columns are shown in light red. Delete them now?`,
+          confirmText: 'Delete empty',
+          cancelText: 'Keep',
+        });
+      }
     } catch (error) {
       this.notificationService.showError(`Could not retrieve external table: ${error}.`);
     }
+  }
+
+  onLoadWarningResult(del: boolean): void {
+    this.loadWarning.set(null);
+    if (!del) return;
+    const dto = this.etl_service.etlDto();
+    if (!dto) return;
+    const colDrop = new Set(emptyColumnIndices(dto.table.columns));
+    const kept = dto.table.columns.filter((_, i) => !colDrop.has(i));
+    const rowDrop = new Set(emptyRowIndices(kept));
+    this.etl_service.updateColumns(
+      kept.map((c) => ({ ...c, values: c.values.filter((_, i) => !rowDrop.has(i)) })),
+    );
   }
 
   /**

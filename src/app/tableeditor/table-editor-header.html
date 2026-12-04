@@ -113,3 +113,8 @@
 } @if (openPmid()) {
 <app-pubmed (closeDialog)="handleClosePmidDialog($event)"> </app-pubmed>
 }
+
+<!-- table-editor-header.html -->
+@if (loadWarning(); as d) {
+  <app-confirm-dialog [data]="d" (result)="onLoadWarningResult($event)" />
+}

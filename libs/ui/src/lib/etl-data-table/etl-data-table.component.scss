@@ -168,3 +168,8 @@ td.status-transformed:hover {
     &.a { background: #b45309; }
     &.b { background: #c2410c; }
 }
+
+th.empty-column,
+td.empty-column {
+  background: #fee2e2;   // light red
+}

@@ -31,7 +31,30 @@
       >
       </app-table-merge-columns>
     </div>
+
     @if (this.etl_service.etlDto()?.table?.columns) {
+      @if (emptyColumnCount() > 0 || emptyRowCount() > 0) {
+          <div class="clean-toolbar" role="alert">
+            <span class="clean-message">
+              ⚠️ This table has
+              <strong>{{ emptyColumnCount() }}</strong> empty column(s) and
+              <strong>{{ emptyRowCount() }}</strong> empty row(s).
+              Empty columns are shown in red.
+            </span>
+            <span class="clean-actions">
+              @if (emptyColumnCount() > 0) {
+                <button type="button" class="btn-clean" (click)="deleteEmptyColumns()">
+                  Delete {{ emptyColumnCount() }} empty column(s)
+                </button>
+              }
+              @if (emptyRowCount() > 0) {
+                <button type="button" class="btn-clean" (click)="deleteEmptyRows()">
+                  Delete {{ emptyRowCount() }} empty row(s)
+                </button>
+              }
+            </span>
+          </div>
+        }
       <app-etl-data-table
         [columns]="this.etl_service.etlDto()!.table.columns"
         [colAforMerge]="colAforMerge()"
@@ -66,6 +89,12 @@
         headerMenuState.set(null)
       "
       (close)="headerMenuState.set(null)"
+      [collapseStart]="colStartForCollapse()"
+      (collapseActionRequested)="$event === 'SET_START'
+          ? colStartForCollapse.set(menu.colIdx)
+          : collapseColumnsTo(menu.colIdx);
+        headerMenuState.set(null)
+      "
     >
     </app-column-context-menu>
   }

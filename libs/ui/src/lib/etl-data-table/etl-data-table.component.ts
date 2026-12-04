@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ColumnDto, columnTypeColors, EtlCellValue, EtlColumnHeader, EtlColumnType } from '../models/transform-operations'; 
+import { ColumnDto, columnTypeColors, emptyColumnIndices, EtlCellValue, EtlColumnHeader, EtlColumnType } from '../models/transform-operations'; 
 import { EtlCellStatus } from '../models/transform-operations';
 
 @Component({
@@ -14,6 +14,8 @@ export class EtlDataTableComponent {
   columns = input.required<ColumnDto[]>();
   colAforMerge = input<number | null>(null);
   colBforMerge = input<number | null>(null);
+  colStartForCollapse = input<number | null>(null);
+  emptyCols = computed(() => new Set(emptyColumnIndices(this.columns())));
 
   headerContextMenuRequested = output<{ event: MouseEvent; index: number; header: EtlColumnHeader }>();
   cellContextMenuRequested = output<{ event: MouseEvent; rowIdx: number; colIdx: number; cell: EtlCellValue }>();

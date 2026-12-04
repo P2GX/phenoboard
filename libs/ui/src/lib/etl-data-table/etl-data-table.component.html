@@ -19,6 +19,9 @@
             @if (colBforMerge() === colIdx) {
                 <span class="merge-badge b">B</span>
             }
+            @if (colStartForCollapse() == colIdx) {
+                <span class="merge-badge a">▶</span>
+            }
             </th>
         }
         </tr>
@@ -31,6 +34,7 @@
             @if (cell) {
                 <td 
                 [class]="col.header.columnType === EtlColumnType.Ignore ? 'status-ignored' : 'status-' + cell.status"
+                [class.empty-column]="emptyCols().has(colIdx)"
                 (contextmenu)="onCellContextMenu($event, rowIndex, colIdx, cell)"
                 (dblclick)="cellDoubleClicked.emit({ rowIdx: rowIndex, colIdx: colIdx, cell: cell })"
                 class="relative-cell-container">
@@ -46,7 +50,7 @@
                     </span>
                 </td>
             } @else {
-                <td></td>
+                <td [class.empty-column]="emptyCols().has(colIdx)"></td>
             }
             }
         </tr>

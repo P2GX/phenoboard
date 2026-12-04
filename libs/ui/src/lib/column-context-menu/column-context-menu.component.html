@@ -68,6 +68,18 @@
                   }
                 </ul>
               </li>
+              <li class="has-submenu">
+                {{ labels.COLLAPSE_COLUMNS }}
+                <ul class="submenu" appSubmenuPosition>
+                  @for (m of collapseActions; track m.action) {
+                    @if (m.action === 'SET_START' || collapseStart() !== null) {
+                      <li (click)="collapseActionRequested.emit(m.action); $event.stopPropagation()">
+                        {{ m.label }}
+                      </li>
+                    }
+                  }
+                </ul>
+              </li>
             </ul>
           </li>
         </ul>

@@ -1075,3 +1075,40 @@ button {
 .menu-list li:hover mat-icon {
   color: white !important;
 }
+
+
+.clean-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  background: #fffbeb;                 // light amber
+  border: 1px solid #fcd34d;
+  border-left: 6px solid $amber-600;   // strong left edge so it is hard to miss
+  border-radius: 8px;
+  color: #78350f;
+  font-size: 0.95rem;
+
+  .clean-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .btn-clean {
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: $amber-600;
+    border: 1px solid darken($amber-600, 8%);
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+
+    &:hover { background: darken($amber-600, 8%); }
+    &:focus-visible { outline: 3px solid rgba($amber-600, 0.4); outline-offset: 2px; }
+  }
+}
