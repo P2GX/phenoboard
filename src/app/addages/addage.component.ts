@@ -20,6 +20,8 @@ export class AddageComponent {
   readonly existingAgeStrings = this.ageService.selectedTerms;
   customAge = signal('');
   readonly existingTerms = this.ageService.allAvailableTerms;
+  // most recent age term selected by the user
+  readonly lastApplied = this.ageService.lastApplied;
 
   filteredTerms = computed(() => {
     const typed = this.customAge().trim().toLowerCase();
@@ -52,6 +54,7 @@ export class AddageComponent {
   selectExisting(term: string): void {
     if (term) {
       this.ageService.addSelectedTerm(term);
+      this.ageService.setLastApplied(term);
       this.close();
       this.saved.emit(term);
     }
@@ -69,6 +72,7 @@ export class AddageComponent {
 
     if (val) {
       this.ageService.addSelectedTerm(val);
+      this.ageService.setLastApplied(val);
       this.close();
       this.saved.emit(val);
     } else {
@@ -91,6 +95,16 @@ export class AddageComponent {
   onBackdropClick(event: MouseEvent): void {
     if (event.target === this.dialogEl().nativeElement) {
       this.onCancel();
+    }
+  }
+
+  useLast(): void {
+    const term = this.lastApplied();
+    if (term) {
+      this.ageService.addSelectedTerm(term);
+      this.ageService.setLastApplied(term);
+      this.close();
+      this.saved.emit(term);
     }
   }
 }

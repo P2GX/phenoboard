@@ -218,10 +218,6 @@ export class TableEditorComponent {
 
   /* Functions that perform a fixed operation on cells and DO expect the column type to change */
   readonly ELEMENTWISE_MAP: Partial<Record<TransformType, StringTransformFn>> = {
-    [TransformType.ONSET_AGE]: (val) => this.ageService.mapEtlAgeString(val),
-    [TransformType.LAST_ENCOUNTER_AGE]: (val) => this.ageService.mapEtlAgeString(val),
-    [TransformType.ONSET_AGE_ASSUME_YEARS]: (val) => this.ageService.numericYearToIso(val),
-    [TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS]: (val) => this.ageService.numericYearToIso(val),
     [TransformType.SEX_COLUMN]: (val) => this.etl_service.parseSexColumn(val),
     [TransformType.SEX_COLUMN_TYPE]: (val) => this.etl_service.parseSexColumn(val),
     [TransformType.INDIVIDUAL_ID_COLUMN_TYPE]: (val) => sanitizeString(val),
@@ -694,6 +690,58 @@ export class TableEditorComponent {
   confirmDialogData = signal<ConfirmDialogData | undefined>(undefined);
   private pendingRowIndex?: number;
 
+  private readonly BARE_NUMBER_RE = /^\d+(?:[.,]\d+)?$/;
+  ageYearsConfirmData = signal<ConfirmDialogData | undefined>(undefined);
+  private pendingAge?: { colIndex: number; transform: TransformType };
+
+  private isAgeTransform(t: TransformType): boolean {
+    return t === TransformType.ONSET_AGE || t === TransformType.LAST_ENCOUNTER_AGE;
+  }
+
+  /** Plain numbers ("11", "4.5") are only parsed when the user has agreed they are years. */
+  private parseAgeCell(val: string, assumeYears: boolean): string | undefined {
+    const t = val.trim();
+    if (assumeYears && this.BARE_NUMBER_RE.test(t)) {
+      return this.ageService.numericYearToIso(t.replace(',', '.'));
+    }
+    return this.ageService.mapEtlAgeString(t);
+  }
+
+  private startAgeTransform(colIndex: number, transform: TransformType): void {
+    const col = this.etl_service.etlDto()?.table.columns[colIndex];
+    if (!col) return;
+    const bare = col.values
+      .map((c) => (c.original ?? '').trim())
+      .filter((s) => this.BARE_NUMBER_RE.test(s));
+    if (bare.length === 0) {
+      this.runElementwiseEngine(colIndex, transform, (v) => this.parseAgeCell(v, false));
+      return;
+    }
+    this.pendingAge = { colIndex, transform };
+    this.ageYearsConfirmData.set({
+      title: 'Plain numbers found',
+      message:
+        `${bare.length} value(s) in this column are plain numbers with no unit ` +
+        `(for example "${bare[0]}"). Parse them as years?`,
+      confirmText: 'Yes, years',
+      cancelText: 'Cancel',
+    });
+  }
+
+  onAgeYearsConfirmResult(confirmed: boolean): void {
+    const pending = this.pendingAge;
+    this.ageYearsConfirmData.set(undefined);
+    this.pendingAge = undefined;
+    if (!pending) return;
+    if (!confirmed) {
+      this.notificationService.showError('Age conversion cancelled');
+      return;
+    }
+    this.runElementwiseEngine(pending.colIndex, pending.transform, (v) =>
+      this.parseAgeCell(v, true),
+    );
+  }
+
   async deleteRow() {
     const etlDto = this.etl_service.etlDto();
     if (!etlDto) return;
@@ -1137,63 +1185,6 @@ export class TableEditorComponent {
     this.etl_service.updateColumns(newColumns);
   }
 
- 
-
-  /** Transform a single column in-place using signals */
-  transformColumnElementwise(colIndex: number, transform: TransformType) {
-    const dto = this.etl_service.etlDto();
-    if (!dto) return;
-    const col = dto.table.columns[colIndex];
-    if (!col || !col.values) return;
-    col.values.forEach((cell) => {
-      const original = cell.original ?? '';
-      let transformed: string | undefined;
-      switch (transform) {
-        case TransformType.STRING_SANITIZE:
-        case TransformType.INDIVIDUAL_ID_COLUMN_TYPE:
-        case TransformType.FAMILY_ID_COLUMN_TYPE:
-          transformed = sanitizeString(original);
-          break;
-        case TransformType.REMOVE_WHITESPACE:
-          transformed = removeAllWhitespace(original);
-          break;
-        case TransformType.TO_UPPERCASE:
-          transformed = original.toUpperCase();
-          break;
-        case TransformType.TO_LOWERCASE:
-          transformed = original.toLowerCase();
-          break;
-        case TransformType.EXTRACT_NUMBERS:
-          transformed = original.match(/\d+/g)?.join(' ') || '';
-          break;
-        case TransformType.ONSET_AGE:
-        case TransformType.LAST_ENCOUNTER_AGE:
-          transformed =
-            this.ageService.mapEtlAgeString(original) ?? `Could not convert ${original}`;
-          break;
-        case TransformType.ONSET_AGE_ASSUME_YEARS:
-        case TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS:
-          transformed =
-            this.ageService.numericYearToIso(original) ?? `Could not convert ${original}`;
-          break;
-        case TransformType.SEX_COLUMN:
-          transformed = this.etl_service.parseSexColumn(original);
-          break;
-        default:
-          transformed = original;
-      }
-      if (transformed) {
-        cell.current = transformed;
-        cell.status = TRANSFORMED;
-        cell.error = undefined;
-      } else {
-        cell.current = '';
-        cell.status = ERROR;
-        cell.error = `Could not map "${original}"`;
-      }
-    });
-  }
-
   /** Change the column header type and refresh. */
   private setColumnMetadata(colIndex: number, type: EtlColumnType) {
     const dto = this.etl_service.etlDto();
@@ -1309,7 +1300,7 @@ export class TableEditorComponent {
   /* Used for operations such as ASCII-sanitization, UPPER-CASE, and trim */
   async runTidyColumn(colIndex: number | null, fn: StringTransformFn) {
     const dto = this.etl_service.etlDto();
-    if (!dto || !colIndex) return;
+    if (!dto || colIndex == null) return;
     const col = dto.table.columns[colIndex];
     const newColumns = dto.table.columns.map((col, i) => {
       if (i !== colIndex) return col; // leave other columns unchanged
@@ -1350,6 +1341,10 @@ export class TableEditorComponent {
       if (matchingKey) {
         transform = TransformType[matchingKey as keyof typeof TransformType];
       }
+    }
+    if (this.isAgeTransform(transform)) {
+      this.startAgeTransform(colIndex, transform);
+      return;
     }
     // 1. Check cell-wise transforms (Age, Sex, Deceased mappings handled globally)
     const transformFn = this.ELEMENTWISE_MAP[transform];
@@ -1407,91 +1402,6 @@ export class TableEditorComponent {
         });
         return;
     }
-  }
-
-  getNewCellValue(cell: EtlCellValue, transform: TransformType): EtlCellValue {
-    const input = cell.original ?? '';
-    let output: string | undefined = input;
-    switch (transform) {
-      case TransformType.STRING_SANITIZE:
-        output = sanitizeString(input);
-        break;
-      case TransformType.REMOVE_WHITESPACE:
-        output = removeAllWhitespace(input);
-        break;
-      case TransformType.TO_UPPERCASE:
-        output = input.toUpperCase();
-        break;
-      case TransformType.TO_LOWERCASE:
-        output = input.toLowerCase();
-        break;
-      case TransformType.SEX_COLUMN:
-        output = this.etl_service.parseSexColumn(input);
-        break;
-      case TransformType.ONSET_AGE:
-      case TransformType.LAST_ENCOUNTER_AGE:
-        output = this.ageService.mapEtlAgeString(input);
-        break;
-      case TransformType.ONSET_AGE_ASSUME_YEARS:
-      case TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS:
-        output = this.ageService.numericYearToIso(input);
-        break;
-    }
-    if (output) {
-      return {
-        ...cell,
-        current: output,
-        status: TRANSFORMED,
-        error: undefined,
-      };
-    } else {
-      return {
-        ...cell,
-        current: '',
-        status: ERROR,
-        error: `Could not map "${input}"`,
-      };
-    }
-  }
-
-  /* these are "deterministic transforms such as Age, Sex, IndividualId" */
-  applyElementwiseTransform(colIndex: number, transform: TransformType): void {
-    const dto = this.etl_service.etlDto();
-    if (!dto) return;
-    const newColumns = dto.table.columns.map((col, i) => {
-      if (i !== colIndex) return col; // leave other columns unchanged
-      const newValues = col.values.map((cell) => this.getNewCellValue(cell, transform));
-      switch (transform) {
-        case TransformType.LAST_ENCOUNTER_AGE_ASSUME_YEARS:
-        case TransformType.LAST_ENCOUNTER_AGE:
-          const newHeader = {
-            ...col.header,
-            columnType: EtlColumnType.AgeAtLastEncounter,
-          };
-          return {
-            ...col,
-            header: newHeader,
-            values: newValues,
-          };
-        case TransformType.ONSET_AGE:
-        case TransformType.ONSET_AGE_ASSUME_YEARS:
-          const newHeader2 = {
-            ...col.header,
-            columnType: EtlColumnType.AgeOfOnset,
-          };
-          return {
-            ...col,
-            header: newHeader2,
-            values: newValues,
-          };
-        default:
-          return {
-            ...col,
-            values: newValues,
-          };
-      }
-    });
-    this.etl_service.updateColumns(newColumns);
   }
 
   executeTransform(colIndex: number, transform: any): void {

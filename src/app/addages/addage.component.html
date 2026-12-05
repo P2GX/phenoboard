@@ -1,7 +1,6 @@
 
 <dialog #ageDialogElement class="phenoboard-dialog age-wizard-container">
-  <h2 class="phenoboard-dialog__title">Set Age Value</h2>
-
+<span>last = {{ lastApplied()  }}</span>
   <div class="phenoboard-dialog__body wizard-body">
     <!-- Section A: Quick Select from previously used terms -->
     @if (existingAgeStrings().length > 0) {
@@ -51,6 +50,12 @@
 
   <div class="phenoboard-dialog__footer">
     <button type="button" class="btn-outline-cancel" (click)="onCancel()">Cancel</button>
+    @if (lastApplied(); as last) {
+      <button type="button" class="btn-use-last" (click)="useLast()"
+              title="Re-apply the age you set most recently">
+        Use last: {{ last }}
+      </button>
+    }
     <button
       type="button"
       class="btn-outline-primary"

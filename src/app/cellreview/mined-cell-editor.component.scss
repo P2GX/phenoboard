@@ -42,10 +42,10 @@
         background: #f8fafc; 
         z-index: 1;
 
-        &:nth-child(1) { width: 36%; }
-        &:nth-child(2) { width: 14%; }
+        &:nth-child(1) { width: 32%; }
+        &:nth-child(2) { width: 16%; }
         &:nth-child(3) { width: 24%; text-align: right; }
-        &:nth-child(4) { width: 26%; text-align: right; }
+        &:nth-child(4) { width: 28%; text-align: right; }
       }
 
 
@@ -67,6 +67,7 @@
           font-size: 0.8rem; 
           text-overflow: ellipsis; 
 
+          &:nth-child(2),
           &:nth-child(3),
           &:nth-child(4) {
             text-align: right;
@@ -302,7 +303,7 @@
   }
 }
 
-.mod-cell { position: relative; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.mod-cell { position: relative; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end;}
 .add-mod-btn { width: 22px; height: 22px; border: 1px dashed #94a3b8; border-radius: 50%;
                background: none; color: #475569; cursor: pointer; line-height: 1; padding: 0; }
 .mod-popover { position: absolute; top: calc(100% + 4px); right: 0; z-index: 60;

@@ -209,3 +209,7 @@
   [colindex]="colIdx"
   (closed)="handleConstantColumn($event)"/>
 } 
+
+@if (ageYearsConfirmData(); as data) {
+  <app-confirm-dialog [data]="data" (result)="onAgeYearsConfirmResult($event)" />
+}

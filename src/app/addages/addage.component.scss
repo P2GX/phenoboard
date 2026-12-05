@@ -88,3 +88,15 @@
 .text-input-look::-webkit-calendar-picker-indicator:hover {
   opacity: 0.8;
 }
+
+.btn-use-last {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #c0392b;
+  border-radius: 4px;
+  background: #fdecea;
+  color: #c0392b;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { background: #c0392b; color: #fff; }
+}
