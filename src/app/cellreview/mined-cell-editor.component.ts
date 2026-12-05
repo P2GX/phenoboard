@@ -1,9 +1,8 @@
-import { Component, computed, inject, input, output, signal, ElementRef, HostListener } from '@angular/core';
+import { Component, computed, inject, input, output, signal, ElementRef, HostListener, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MinedCell, MappedTerm, ClinicalStatus } from '@workspace/ui';
-import { AgeService } from 'ng-hpo-uikit';
-import { AddageComponent } from '../addages/addage.component';
+import { AgeService, HpoAgeSelectorDialogComponent } from 'ng-hpo-uikit';
 import { IconComponent } from 'ng-hpo-uikit';
 import { ApplicationRef, ComponentRef, createComponent, EnvironmentInjector } from '@angular/core';
 import { HpoModifierMenuComponent } from '../../../libs/ui/src/lib/modifier-menu/hpo-modifier-menu';
@@ -17,7 +16,8 @@ import { HpoModifierService } from '../services/hpo_modifier_service';
     CommonModule,
     FormsModule,
     IconComponent,
-    HpoModifierMenuComponent
+    HpoModifierMenuComponent,
+    HpoAgeSelectorDialogComponent
 ],
   templateUrl: './mined-cell-editor.component.html',
   styleUrls: ['./mined-cell-editor.component.scss'],
@@ -31,7 +31,7 @@ export class MinedCellEditorComponent {
   restoreTerm = output<MappedTerm>();
 
   private ageService = inject(AgeService);
-  private appRef = inject(ApplicationRef);
+ 
   private injector = inject(EnvironmentInjector);
   private elementRef = inject(ElementRef);
   private modifierService = inject(HpoModifierService);
@@ -40,6 +40,8 @@ export class MinedCellEditorComponent {
   activeMenuId = signal<string | null>(null);
   // Help menu open state tracker
   isHelpOpen = signal(false);
+  private ageDlg = viewChild.required<HpoAgeSelectorDialogComponent>('ageDlg');
+  private termForNewOnset: MappedTerm | null = null;
 
   filterModifiers = (q: string) => this.modifierService.filterLocalTerms(q);
   initModifiers = () => this.modifierService.ensureModifiersLoaded();
@@ -99,6 +101,16 @@ export class MinedCellEditorComponent {
     this.activeMenuId.set(null);
   }
 
+  onOnsetSaved(result: string): void {
+    const term = this.termForNewOnset;
+    this.termForNewOnset = null;
+    if (term && result) this.updateOnset(term, result);
+  }
+
+  onOnsetDismissed(): void {
+    this.termForNewOnset = null;
+  }
+
   get availableOnsetTerms(): string[] {
     return this.ageService.selectedTerms();
   }
@@ -116,37 +128,9 @@ export class MinedCellEditorComponent {
   }
 
   addOnsetString(term: MappedTerm): void {
-    const currentCell = this.cell();
-    if (!currentCell) return;
-    const componentRef: ComponentRef<AddageComponent> = createComponent(AddageComponent, {
-      environmentInjector: this.injector,
-    });
-    // the age service will input the existing ages, we do not need to pass that here.    
-
-    this.appRef.attachView(componentRef.hostView);
-    const domElem = (componentRef.hostView as any).rootNodes[0] as HTMLElement;
-    document.body.appendChild(domElem);
-
-    const sub = componentRef.instance.saved.subscribe((result: any) => {
-      sub.unsubscribe();
-      this.appRef.detachView(componentRef.hostView);
-      componentRef.destroy();
-      domElem.remove();
-
-      if (!result) return;
-      if (typeof result !== 'string') {
-        alert(`Addagecomponent did not return a string but instead: ${result}`);
-        return;
-      }
-      this.ageService.addSelectedTerm(result);
-      const updatedCell: MinedCell = {
-        ...currentCell,
-        mappedTermList: currentCell.mappedTermList.map((t) =>
-          t.hpoId === term.hpoId ? { ...t, onset: result } : t,
-        ),
-      };
-      this.cellChange.emit(updatedCell);
-    });
+    if (!this.cell()) return;
+    this.termForNewOnset = term;
+    this.ageDlg().open();
   }
 
 

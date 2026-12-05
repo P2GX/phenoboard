@@ -1,10 +1,10 @@
-import { Component, input, output, effect, viewChild, ElementRef, signal, inject } from "@angular/core";
+import { Component, input, output, effect, viewChild, ElementRef, signal, inject, computed } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { TableCellEditorComponent } from "../../../libs/ui/src/lib/table-cell-editor/table-cell-editor.component";
 import { CellValue, HpoMappingResult } from "../../../libs/ui/src/lib/models/hpo_term_dto";
-import { AddageComponent } from "../addages/addage.component";
 import { HpoModifierService } from "../services/hpo_modifier_service";
+import { HpoAgeSelectorDialogComponent } from "ng-hpo-uikit";
 
 type QuickState = 'Observed' | 'Excluded' | 'Na';
 
@@ -20,7 +20,7 @@ type QuickState = 'Observed' | 'Excluded' | 'Na';
 @Component({
   selector: 'app-hpo-mapping-step',
   standalone: true,
-  imports: [AddageComponent, CommonModule, FormsModule, TableCellEditorComponent],
+  imports: [CommonModule, FormsModule, TableCellEditorComponent, HpoAgeSelectorDialogComponent],
   templateUrl: './hpo-mapping-step.component.html',
   styleUrl: './hpo-mapping-step.component.scss'
 })
@@ -30,8 +30,8 @@ export class HpoMappingStepComponent {
   hpoId = input.required<string>();
   uniqueValues = input.required<string[]>();
   private detailDialogEl = viewChild<ElementRef<HTMLDialogElement>>('detailDialog');
-  showAgeDialog = signal(false);
   modifierService = inject(HpoModifierService);
+  private ageDlg = viewChild<HpoAgeSelectorDialogComponent>('ageDlg');
 
   filterModifiers = (query: string) => this.modifierService.filterLocalTerms(query);
   initModifiers = () => this.modifierService.ensureModifiersLoaded();
@@ -44,6 +44,14 @@ export class HpoMappingStepComponent {
   EXCLUDED_HINTS = new Set([
     '-', 'no', 'n', 'false', '0', 'absent', 'neg', 'negative', 'exc', 'excluded'
   ]);
+
+  /** Onset currently set for the value being edited, used to prefill the dialog */
+  activeAgeString = computed(() => {
+    const value = this.activeEditValue();
+    if (!value) return '';
+    const cell = this.currentCellValue(value);
+    return cell.type === 'OnsetAge' ? cell.data : '';
+  });
 
   /* We first try to infer the meaning of the unique values in the table,
       e.g., yes, no, +, -, and map to Observed/Excluded/Na
@@ -161,21 +169,20 @@ export class HpoMappingStepComponent {
   }
 
   openGlobalAgeDialog(): void {
-    this.showAgeDialog.set(true);
+    this.ageDlg()?.open();
   }
 
   handleAgeSaved(newOnset: string): void {
     const value = this.activeEditValue();
-    if (value) {
-      if (newOnset.trim().toLowerCase() !== 'na') {
+    if (value && newOnset.trim().toLowerCase() !== 'na') {
         const current = this.currentCellValue(value);
         this.valueToCellMap[value] = { ...current, type: 'OnsetAge', data: newOnset };
-      }
+      
     }
-    this.showAgeDialog.set(false);
   }
 
+  onAgeDismissed(): void { /* nothing to clean up */ }
+  
   closeAgeDialog(): void {
-    this.showAgeDialog.set(false);
   }
 }

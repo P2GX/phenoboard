@@ -73,17 +73,11 @@
                     (requestNewOnset)="openGlobalAgeDialog()"
                   />
 
-                  @if (showAgeDialog()) {
-                    <div class="backdrop-modal" (click)="closeAgeDialog()"></div>
-                    <div class="modal-container" (click)="$event.stopPropagation()">
-                      @let cell = currentCellValue(value);
-                      <app-addage
-                        [current]="cell.type === 'OnsetAge' ? cell.data : ''"
-                        (saved)="handleAgeSaved($event)"
-                        (cancelled)="closeAgeDialog()"
-                      />
-                    </div>
-                  }
+                    <hpo-age-selector-dialog
+                      #ageDlg
+                      [currentSelection]="activeAgeString()"
+                      (selected)="handleAgeSaved($event)"
+                      (dismissed)="onAgeDismissed()" />
 
                   <footer class="modal-footer">
                     <button type="button" class="btn-secondary" (click)="cancelEditor()">Cancel</button>

@@ -244,16 +244,8 @@
   </div>
 </form>
 
-<!-- Inline Portal handling for the Age Wizard Modal -->
-@if (isAgeWizardOpen()) {
-  <div class="modal-backdrop" (click)="closeAgeWizard()">
-    <div class="modal-window wizard-dimensions" (click)="$event.stopPropagation()">
-      <app-addage
-        [current]="activeAgeControl()?.value"
-        (saved)="onAgeWizardSaved($event)"
-        (cancelled)="closeAgeWizard()"
-      >
-      </app-addage>
-    </div>
-  </div>
-}
+<hpo-age-selector-dialog
+  #ageDlg
+  [currentSelection]="activeAgeString()"
+  (selected)="onAgeWizardSaved($event)"
+  (dismissed)="closeAgeWizard()" />

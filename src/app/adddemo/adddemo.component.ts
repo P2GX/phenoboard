@@ -1,5 +1,5 @@
 // adddemo.component.ts
-import { Component, inject, input, OnInit, output, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, output, signal,viewChild } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -9,29 +9,28 @@ import {
   AbstractControl,
 } from '@angular/forms';
 import { AgeService } from 'ng-hpo-uikit';
-import { AddageComponent } from '../addages/addage.component';
 import { defaultDemographDto, DemographDto } from '../models/demograph_dto';
 import { asciiValidator, IndividualCommentComponent } from '@workspace/ui';
-import { IconComponent, HelpButtonComponent } from 'ng-hpo-uikit';
+import { IconComponent, HelpButtonComponent, HpoAgeSelectorDialogComponent } from 'ng-hpo-uikit';
 
 @Component({
   selector: 'app-adddemo',
   standalone: true,
   imports: [
-    AddageComponent,
     FormsModule,
     ReactiveFormsModule,
     HelpButtonComponent,
     IconComponent,
     IndividualCommentComponent,
-  ],
+    HpoAgeSelectorDialogComponent
+],
   templateUrl: './adddemo.component.html',
   styleUrls: ['./adddemo.component.scss'],
 })
 export class AdddemoComponent implements OnInit {
   private fb = inject(FormBuilder);
   private ageService = inject(AgeService);
-  
+  private ageDlg = viewChild.required<HpoAgeSelectorDialogComponent>('ageDlg');
   initialData = input<DemographDto|null>(null);
   demoSubmitted = output<{ dto: DemographDto; hideDemo: boolean }>();
   cancelled = output<void>();
@@ -42,8 +41,9 @@ export class AdddemoComponent implements OnInit {
 
   isCommentDialogOpen = signal<boolean>(false);
   existingComment = signal<string>('');
-  isAgeWizardOpen = signal<boolean>(false);
   activeAgeControl = signal<AbstractControl | null>(null);
+  activeAgeString = computed(() => (this.activeAgeControl()?.value as string | null) ?? '');
+
 
   demoForm: FormGroup = this.initForm();
 
@@ -80,12 +80,11 @@ export class AdddemoComponent implements OnInit {
     const control = this.demoForm.get(controlName);
     if (control) {
       this.activeAgeControl.set(control);
-      this.isAgeWizardOpen.set(true);
+      this.ageDlg().open();
     }
   }
 
   closeAgeWizard(): void {
-    this.isAgeWizardOpen.set(false);
     this.activeAgeControl.set(null);
   }
 
@@ -139,3 +138,5 @@ export class AdddemoComponent implements OnInit {
     this.cancelled.emit();
   }
 }
+
+

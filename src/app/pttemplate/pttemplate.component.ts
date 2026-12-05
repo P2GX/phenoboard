@@ -13,7 +13,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { ConfigService } from '../services/config.service';
 import { IndividualData, CohortData, RowData, CellValue, ModeOfInheritance, GeneTranscriptData, DiseaseData, getRowId, PtContextMenuComponent, VariantDto } from '@workspace/ui';
-import { AddageComponent } from '../addages/addage.component';
 import { IndividualEditComponent } from '../individual_edit/individual_edit.component';
 import { AgeService, HpoAgeSelectorDialogComponent } from 'ng-hpo-uikit';
 import { CohortDtoService } from '../services/cohort_dto_service';
