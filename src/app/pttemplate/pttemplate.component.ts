@@ -15,7 +15,7 @@ import { ConfigService } from '../services/config.service';
 import { IndividualData, CohortData, RowData, CellValue, ModeOfInheritance, GeneTranscriptData, DiseaseData, getRowId, PtContextMenuComponent, VariantDto } from '@workspace/ui';
 import { AddageComponent } from '../addages/addage.component';
 import { IndividualEditComponent } from '../individual_edit/individual_edit.component';
-import { AgeService } from 'ng-hpo-uikit';
+import { AgeService, HpoAgeSelectorDialogComponent } from 'ng-hpo-uikit';
 import { CohortDtoService } from '../services/cohort_dto_service';
 import { IconComponent, NotificationService, OntologyAutocompleteComponent } from 'ng-hpo-uikit';
 import { HpoTermDuplet } from '@workspace/ui';
@@ -64,12 +64,12 @@ interface Option {
     TableCellEditorComponent,
     OntologyAutocompleteComponent,
     PtContextMenuComponent,
-    AddageComponent,
     ConfirmDialogComponent,
     IconComponent,
     IndividualEditComponent,
     AddVariantComponent,
-    OnsetConflictDialogComponent
+    OnsetConflictDialogComponent,
+    HpoAgeSelectorDialogComponent
 ],
   templateUrl: './pttemplate.component.html',
   styleUrls: ['./pttemplate.component.css'],
@@ -112,14 +112,13 @@ export class PtTemplateComponent {
   modifierService = inject(HpoModifierService);
   private notificationService = inject(NotificationService);
   readonly ageEntries = this.ageService.selectedTerms;
-  protected showAgeDialog = signal<boolean>(false);
+ 
 
   filterModifiers = (query: string) => this.modifierService.filterLocalTerms(query);
   initModifiers = () => this.modifierService.ensureModifiersLoaded();
   getModifierLabel = (modId: string) => this.modifierService.getModifierLabel(modId);
 
-  @ViewChild(AddageComponent) addagesComponent!: AddageComponent;
-  @ViewChild('tableWrapper') tableWrapper!: ElementRef<HTMLDivElement>;
+  @ViewChild('ageDlg') ageDlg!: HpoAgeSelectorDialogComponent;  @ViewChild('tableWrapper') tableWrapper!: ElementRef<HTMLDivElement>;
   @ViewChild('topScrollMirror') topScrollMirror!: ElementRef<HTMLDivElement>;
   @ViewChild('tableWidthRef') tableElement!: ElementRef<HTMLTableElement>;
   @ViewChild('contextMenu') contextMenuElement?: ElementRef<HTMLDivElement>;
@@ -1184,8 +1183,12 @@ export class PtTemplateComponent {
   });
 
   openGlobalAgeDialog(context: TableContext) {
-    this.showAgeDialog.set(true);
     this.activeContextForAge.set(context);
+    this.ageDlg.open();
+  }
+
+  onAgeDismissed() {
+    this.activeContextForAge.set(null);
   }
 
   handleAgeSaved(newOnset: string) {
@@ -1204,12 +1207,9 @@ export class PtTemplateComponent {
     this.interactionService.updateActiveCell(updatedCell);
     this.notificationService.showSuccess(`Updated to ${newOnset}`);
     this.activeContextForAge.set(null);
-    this.showAgeDialog.set(false);
   }
 
-  closeAgeDialog() {
-    this.showAgeDialog.set(false);
-  }
+
   
   hasExtraInfo(cell: CellValue): boolean {
     return cell.type === 'OnsetAge' || !!cell.modifiers?.length;
