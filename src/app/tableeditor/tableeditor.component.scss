@@ -1046,3 +1046,40 @@ button {
     &:focus-visible { outline: 3px solid rgba($amber-600, 0.4); outline-offset: 2px; }
   }
 }
+
+.prefix-dialog {
+  border: none;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  min-width: 280px;
+  font-family: system-ui, -apple-system, sans-serif;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+  &::backdrop {
+    background-color: rgba(17, 24, 39, 0.4);
+    backdrop-filter: blur(2px);
+  }
+
+  h3 { margin: 0 0 1rem; font-size: 1.05rem; color: #1f2937; }
+
+  .prefix-options {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  button {
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #1f2937;
+
+    &:hover { background: #f3f4f6; }
+  }
+
+  .prefix-options button { flex: 1; }
+  .prefix-cancel { width: 100%; color: #4b5563; }
+}

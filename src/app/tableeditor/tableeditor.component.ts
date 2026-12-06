@@ -10,6 +10,9 @@ import {
   signal,
   Signal,
   ViewContainerRef,
+  effect,
+  ElementRef,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ConfigService } from '../services/config.service';
@@ -109,9 +112,7 @@ export const ERROR: EtlCellStatus = 'error' as EtlCellStatus;
   styleUrl: './tableeditor.component.scss',
 })
 export class TableEditorComponent {
-  constructor() {
-    this.helpService.setHelpContext('table-editor');
-  }
+  
   Object = Object;
 
   private configService = inject(ConfigService);
@@ -138,6 +139,9 @@ export class TableEditorComponent {
   readonly bestHpoMatch = signal<OntologyMatch | null>(null);
   readonly selectedHpoTerm = signal<HpoTermDuplet | null>(null);
   readonly uniqueValuesForMapping = signal<string[]>([]);
+  private prefixDialog = viewChild<ElementRef<HTMLDialogElement>>('prefixDialog');
+  readonly ID_PREFIXES = ['Subject', 'Individual', 'Patient'];
+  prefixPickerCol = signal<number | null>(null);
 
   diseaseData: DiseaseData | null = null;
  
@@ -241,6 +245,14 @@ export class TableEditorComponent {
   emptyRowCount = computed(() =>
     emptyRowIndices(this.etl_service.etlDto()?.table.columns ?? []).length,
   );
+
+  constructor() {
+    this.helpService.setHelpContext('table-editor');
+    effect(() => {
+      const el = this.prefixDialog()?.nativeElement;
+      if (el && !el.open) el.showModal();
+    });
+  }
 
   /** Reset if user clicks outside of defined elements. */
   @HostListener('document:click')
@@ -1394,6 +1406,10 @@ export class TableEditorComponent {
         this.duplicateColumn(colIndex);
         return;
 
+      case TransformType.PREPEND_ID_PREFIX:
+        this.prefixPickerCol.set(colIndex);
+        return;
+
       default:
         setTimeout(() => {
           this.notificationService.showError(
@@ -1929,6 +1945,16 @@ export class TableEditorComponent {
     ]);
     this.colStartForCollapse.set(null);
     this.notificationService.showSuccess(`Collapsed columns ${a} to ${b} into one column.`);
+  }
+
+  choosePrefix(prefix: string | null): void {
+    const col = this.prefixPickerCol();
+    this.prefixPickerCol.set(null);
+    if (col === null || !prefix) return;
+    this.runElementwiseEngine(col, TransformType.PREPEND_ID_PREFIX, (val) => {
+      const id = sanitizeString(val);
+      return id ? `${prefix} ${id}` : undefined;
+    });
   }
 
 }

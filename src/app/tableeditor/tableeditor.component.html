@@ -213,3 +213,17 @@
 @if (ageYearsConfirmData(); as data) {
   <app-confirm-dialog [data]="data" (result)="onAgeYearsConfirmResult($event)" />
 }
+
+@if (prefixPickerCol() !== null) {
+  <dialog #prefixDialog class="prefix-dialog"
+          (close)="choosePrefix(null)"
+          (click)="$event.target === prefixDialog && prefixDialog.close()">
+    <h3>Prepend to each ID</h3>
+    <div class="prefix-options">
+      @for (p of ID_PREFIXES; track p) {
+        <button type="button" (click)="choosePrefix(p)">{{ p }}</button>
+      }
+    </div>
+    <button type="button" class="prefix-cancel" (click)="prefixDialog.close()">Cancel</button>
+  </dialog>
+}

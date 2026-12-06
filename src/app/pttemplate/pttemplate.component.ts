@@ -85,6 +85,7 @@ export class PtTemplateComponent {
   isLoadingHpo = signal(false);
   // the id of the allele popover that is open - use to prevent duplicates
   readonly activePopoverId = signal<string | null>(null);
+  headerMenu = signal<{ x: number; y: number; col: number } | null>(null);
 
   constructor() {
     effect(async () => {
@@ -614,6 +615,32 @@ export class PtTemplateComponent {
     };
   }
 
+  /** Set every cell in one HPO column to Observed or Excluded.
+   *  colIndex is the index into cohort.hpoHeaders (the `i` in the template's @for).
+   *  Only rows currently shown (respecting Focus on row / PMID) are changed.
+   *  With onlyNa = true, cells that already have a value (including onset ages
+   *  and modifiers) are left alone. */
+  setColumnStatus(colIndex: number, type: 'Observed' | 'Excluded', onlyNa = true): void {
+    const cohort = this.cohortData();
+    if (!cohort) return;
+
+    const visibleIds = new Set(this.filteredRows().map((r) => getRowId(r.individualData)));
+
+    const rows = cohort.rows.map((row) => {
+      if (!visibleIds.has(getRowId(row.individualData))) return row;
+      if (onlyNa && row.hpoData[colIndex].type !== 'Na') return row;
+      return {
+        ...row,
+        hpoData: row.hpoData.map((c, i) => (i === colIndex ? ({ type } as CellValue) : c)),
+      };
+    });
+
+    this.cohortService.setCohortData({ ...cohort, rows });
+    this.notificationService.showSuccess(
+      `Set column to ${type.toLowerCase()} for ${visibleIds.size} row(s)`,
+    );
+  }
+
   @HostListener('document:click', ['$event'])
   @HostListener('document:contextmenu', ['$event'])
   closeContextMenu(event: MouseEvent): void {
@@ -630,6 +657,7 @@ export class PtTemplateComponent {
     if (inside) return;
     this.contextMenuVisible = false;
     this.individualContextMenuVisible = false;
+    this.headerMenu.set(null);
     this.closeRowInfo();
   }
 
@@ -840,6 +868,15 @@ export class PtTemplateComponent {
     }
     return mask;
   });
+
+
+
+  onHeaderRightClick(event: MouseEvent, col: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const { x, y } = this.configService.calculateMenuPosition(event.clientX, event.clientY);
+    this.headerMenu.set({ x, y, col });
+  }
 
   /* right click on first column can focus on row or PMIDs */
   onIndividualRightClick(event: MouseEvent, rowId: string): void {

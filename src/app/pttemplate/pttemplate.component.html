@@ -65,6 +65,7 @@
                         class="rotate-header hpo-col hpo-col-th"
                         (mouseenter)="onHeaderMouseEnter(i)"
                         (mouseleave)="onHeaderMouseLeave()"
+                        (contextmenu)="onHeaderRightClick($event, i)"
                       >
                         <div class="rotated-text" [ngClass]="{ 'hover-underline': true }">
                           {{ header.hpoLabel }}
@@ -385,6 +386,19 @@
         <li class="context-menu-item" (click)="showAllRows()">Show all rows</li>
         <li class="context-menu-item" (click)="showInfoForRow(contextRowId, $event)">Show info</li>
         <li class="context-menu-item" (click)="openDeleteRow(contextRowId)">Delete row</li>
+      </ul>
+    </div>
+  }
+
+  @if (headerMenu(); as m) {
+    <div class="context-menu" [style.left.px]="m.x" [style.top.px]="m.y">
+      <ul class="context-menu-list">
+        <li class="context-menu-item" (click)="setColumnStatus(m.col, 'Observed'); headerMenu.set(null)">
+          Set empty cells to Observed ✅
+        </li>
+        <li class="context-menu-item" (click)="setColumnStatus(m.col, 'Excluded'); headerMenu.set(null)">
+          Set empty cells to Excluded ❌
+        </li>
       </ul>
     </div>
   }

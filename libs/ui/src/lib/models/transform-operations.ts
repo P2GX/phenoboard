@@ -145,7 +145,8 @@ export enum TransformType {
   DISEASE_COLUMN_TYPE="DISEASE_COLUMN_TYPE",
   SEX_COLUMN_TYPE="SEX_COLUMN_TYPE",
   DECEASED_COLUMN_TYPE="DECEASED_COLUMN_TYPE",
-  IGNORE_COLUMN_TYPE="IGNORE_COLUMN_TYPE"
+  IGNORE_COLUMN_TYPE="IGNORE_COLUMN_TYPE",
+  PREPEND_ID_PREFIX="PREPEND_ID_PREFIX",
 }
 
 /** Top-level submenu shown first. */
@@ -160,7 +161,8 @@ export const PROCESS_AS_CATEGORY: TransformCategory = {
     TransformType.DECEASED_COLUMN_TYPE,
     TransformType.SINGLE_HPO_TERM,
     TransformType.MULTIPLE_HPO_TERM,
-    TransformType.ANNOTATE_VARIANTS
+    TransformType.ANNOTATE_VARIANTS,
+    TransformType.PREPEND_ID_PREFIX,
   ],
 };
 
@@ -223,7 +225,8 @@ export const TransformLabels: Record<TransformType, string> = {
   [TransformType.SEX_COLUMN_TYPE]: 'Sex',
   [TransformType.DECEASED_COLUMN_TYPE]: 'Deceased',
   [TransformType.IGNORE_COLUMN_TYPE]: 'Ignore',
-  [TransformType.LAST_ENCOUNTER_AGE]: 'Age at last encounter'
+  [TransformType.LAST_ENCOUNTER_AGE]: 'Age at last encounter',
+  [TransformType.PREPEND_ID_PREFIX]: 'Individual ID, prepend text…',
 };
 
 
@@ -275,6 +278,7 @@ export const columnTypeColors: ColumnTypeColorMap = {
     [TransformType.DECEASED_COLUMN_TYPE]: EtlColumnType.Deceased,
     [TransformType.IGNORE_COLUMN_TYPE]: EtlColumnType.Ignore,
     [TransformType.LAST_ENCOUNTER_AGE]: EtlColumnType.AgeAtLastEncounter,
+     [TransformType.PREPEND_ID_PREFIX]: EtlColumnType.PatientId,
   };
 
 
