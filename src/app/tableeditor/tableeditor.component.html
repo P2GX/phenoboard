@@ -227,3 +227,10 @@
     <button type="button" class="prefix-cancel" (click)="prefixDialog.close()">Cancel</button>
   </dialog>
 }
+
+@if (variantProblems(); as vp) {
+  <app-variant-problems-dialog
+    [problems]="vp.problems"
+    [total]="vp.total"
+    (closed)="variantProblems.set(null)" />
+}

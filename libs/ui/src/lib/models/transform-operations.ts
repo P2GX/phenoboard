@@ -162,7 +162,6 @@ export const PROCESS_AS_CATEGORY: TransformCategory = {
     TransformType.SINGLE_HPO_TERM,
     TransformType.MULTIPLE_HPO_TERM,
     TransformType.ANNOTATE_VARIANTS,
-    TransformType.PREPEND_ID_PREFIX,
   ],
 };
 
@@ -182,6 +181,7 @@ export const TRANSFORM_CATEGORIES: TransformCategory[] = [
         TransformType.DUPLICATE_COLUMN,
         TransformType.CONSTANT_COLUMN,
         TransformType.SPLIT_COLUMN,
+        TransformType.PREPEND_ID_PREFIX,
       ], },
 ];
 
@@ -226,7 +226,7 @@ export const TransformLabels: Record<TransformType, string> = {
   [TransformType.DECEASED_COLUMN_TYPE]: 'Deceased',
   [TransformType.IGNORE_COLUMN_TYPE]: 'Ignore',
   [TransformType.LAST_ENCOUNTER_AGE]: 'Age at last encounter',
-  [TransformType.PREPEND_ID_PREFIX]: 'Individual ID, prepend text…',
+  [TransformType.PREPEND_ID_PREFIX]: 'prepend text to Individual ID',
 };
 
 

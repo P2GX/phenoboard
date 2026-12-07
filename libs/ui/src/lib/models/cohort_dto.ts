@@ -136,6 +136,7 @@ export function newDiseaseData(
 export interface SourcePmid {
   pmid: string,
   title: string,
+  caseCount?: number,
 }
 
 

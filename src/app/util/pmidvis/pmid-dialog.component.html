@@ -15,6 +15,11 @@
                 >
                   <strong>{{ item.pmid }}</strong> ↗
                 </a>
+                @if( item.caseCount !== undefined) {
+                  <span class="pmid-count">
+                    n = {{ item.caseCount}}
+                  </span>
+                }
               </div>
             </div>
           } @empty {

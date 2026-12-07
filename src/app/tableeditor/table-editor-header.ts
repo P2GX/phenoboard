@@ -82,7 +82,7 @@ export class TableEditorHeader implements OnInit {
   }
 
   /* Load an external Excel file (e.g., supplemental table from a publication).
-   * We support column (individuals incolumns) or row (individuals iun rows) and normalize such that the
+   * We support column (individuals in columns) or row (individuals in rows) and normalize such that the
    * individuals are in rows. */
   async loadExcel(rowBased: boolean = false) {
     const diseaseData = this.diseaseDataSignal();
@@ -223,12 +223,6 @@ export class TableEditorHeader implements OnInit {
       );
     }
   }
-
-  /*
-  private async selectPmid(): Promise<PmidDto | null> {
-    const result = await this.pubmedModal().open();
-    return result;
-  }*/
 
   openPmid = signal(false);
 

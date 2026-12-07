@@ -392,6 +392,7 @@
 
   @if (headerMenu(); as m) {
     <div class="context-menu" [style.left.px]="m.x" [style.top.px]="m.y">
+      <div class="context-menu-title">{{ m.label }} <span class="context-menu-id">{{ m.hpoId }}</span></div>
       <ul class="context-menu-list">
         <li class="context-menu-item" (click)="setColumnStatus(m.col, 'Observed'); headerMenu.set(null)">
           Set empty cells to Observed ✅

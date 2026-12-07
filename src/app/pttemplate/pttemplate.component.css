@@ -656,6 +656,19 @@
   font-size: 0.75rem;
 }
 
+.context-menu-title {
+  padding: 0.4rem 0.75rem;
+  font-weight: 600;
+  border-bottom: 1px solid #ddd;
+  max-width: 28rem;
+}
+.context-menu-id {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8em;
+  color: #666;
+}
+
 .modifier-indicator-dot {
   font-size: 10px;
   vertical-align: super;

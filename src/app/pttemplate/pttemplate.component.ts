@@ -85,7 +85,7 @@ export class PtTemplateComponent {
   isLoadingHpo = signal(false);
   // the id of the allele popover that is open - use to prevent duplicates
   readonly activePopoverId = signal<string | null>(null);
-  headerMenu = signal<{ x: number; y: number; col: number } | null>(null);
+  headerMenu = signal<{ x: number; y: number; col: number; label: string; hpoId: string } | null>(null);
 
   constructor() {
     effect(async () => {
@@ -875,7 +875,8 @@ export class PtTemplateComponent {
     event.preventDefault();
     event.stopPropagation();
     const { x, y } = this.configService.calculateMenuPosition(event.clientX, event.clientY);
-    this.headerMenu.set({ x, y, col });
+    const header = this.cohortData()?.hpoHeaders[col];
+    this.headerMenu.set({ x, y, col, label: header?.hpoLabel ?? '', hpoId: header?.hpoId ?? '' });
   }
 
   /* right click on first column can focus on row or PMIDs */

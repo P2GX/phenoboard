@@ -180,21 +180,18 @@ export class CohortDtoService {
     if (!cohort) {
       return [];
     }
-    const sourceList: SourcePmid[] = [];
-    const seenPmidSet = new Set();
+    const byPmid = new Map<string,SourcePmid>();
     cohort.rows.forEach((row) => {
       const pmid = row.individualData.pmid;
       const title = row.individualData.title;
-      if (!seenPmidSet.has(pmid)) {
-        seenPmidSet.add(pmid);
-        const sourcePmid: SourcePmid = {
-          pmid: pmid,
-          title: title,
-        };
-        sourceList.push(sourcePmid);
+      const existing = byPmid.get(pmid);
+      if (existing) {
+        existing.caseCount = (existing.caseCount ?? 0) + 1;
+      } else {
+        byPmid.set(pmid, { pmid, title: row.individualData.title, caseCount: 1});
       }
     });
-    return sourceList;
+    return Array.from(byPmid.values());
   }
 
   pmidExists(pmid: string): boolean {

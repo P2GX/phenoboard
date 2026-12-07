@@ -78,6 +78,7 @@ import { HpoPopupDialogComponent } from '@workspace/ui';
 import { HpoMappingStepComponent } from '../hpo-mapping-step/hpo-mapping-step.component';
 import { TableProgressBarComponent } from '@workspace/ui';
 import { HpoMiningDialogService } from '../services/hpo-mining-dialog.service';
+import { VariantProblem, VariantProblemsDialogComponent } from '../../../libs/ui/src/lib/variant-problems-dialog/variant-problems-dialog.component';
 
 export const RAW: EtlCellStatus = 'raw' as EtlCellStatus;
 export const TRANSFORMED: EtlCellStatus = 'transformed' as EtlCellStatus;
@@ -106,7 +107,8 @@ export const ERROR: EtlCellStatus = 'error' as EtlCellStatus;
     IconComponent,
     ConfirmDialogComponent,
     CellReviewComponent,
-    EtlCellEditDialogComponent
+    EtlCellEditDialogComponent,
+    VariantProblemsDialogComponent
 ],
   templateUrl: './tableeditor.component.html',
   styleUrl: './tableeditor.component.scss',
@@ -140,7 +142,7 @@ export class TableEditorComponent {
   readonly selectedHpoTerm = signal<HpoTermDuplet | null>(null);
   readonly uniqueValuesForMapping = signal<string[]>([]);
   private prefixDialog = viewChild<ElementRef<HTMLDialogElement>>('prefixDialog');
-  readonly ID_PREFIXES = ['Subject', 'Individual', 'Patient'];
+  readonly ID_PREFIXES = ['Subject', 'Individual', 'Patient', 'Proband'];
   prefixPickerCol = signal<number | null>(null);
 
   diseaseData: DiseaseData | null = null;
@@ -182,7 +184,7 @@ export class TableEditorComponent {
   // which column, and what is the map from say "+" to observed etc.?
   readonly mappingColumnIndex = signal<number | null>(null);
   readonly uniqueValuesToMap = signal<string[]>([]);
-
+  variantProblems = signal<{ problems: VariantProblem[]; total: number } | null>(null);
   contextMenuCellVisible = false;
   contextMenuPosition = signal<{ x: number; y: number }>({ x: 200, y: 200 });
   editModalPosition = signal<{ x: number; y: number }>({ x: 200, y: 200 });
@@ -965,21 +967,19 @@ export class TableEditorComponent {
   /** After annotating a column, tell the user if some variants could not be validated. */
   private warnAboutVariantProblems(dto: EtlDto, colIndex: number): void {
     const cells = dto.table.columns[colIndex].values;
-    const failed = cells.filter((c) => c.status === EtlCellStatus.Error);
-    if (failed.length === 0) return;
-    const unavailable = failed.filter((c) => c.error?.includes('service problem'));
+    const problems: VariantProblem[] = cells
+      .map((c, i) => ({ c, row: i + 1 }))
+      .filter(({ c }) => c.status === EtlCellStatus.Error)
+      .map(({ c, row }) => ({ row, original: c.original, error: c.error ?? 'Unknown error' }));
+    if (problems.length === 0) return;
+
+    const unavailable = problems.filter((p) => p.error.includes('service problem'));
     if (unavailable.length > 0) {
       this.notificationService.showWarning(
-        `Variant Validator was unavailable for ${unavailable.length} of ${cells.length} variants ` +
-          `(${unavailable[0].error}). Run "Annotate variants" again later to retry these.`,
-        12000,
-      );
-    } else {
-      this.notificationService.showWarning(
-        `${failed.length} of ${cells.length} variants could not be validated. See the cell messages for details.`,
-        10000,
-      );
+        `Variant Validator was unavailable for ${unavailable.length} of ${cells.length} variants. ` +
+          `Run "Annotate variants" again later to retry these.`, 12000);
     }
+    this.variantProblems.set({ problems, total: cells.length });
   }
 
   /**
@@ -1313,7 +1313,6 @@ export class TableEditorComponent {
   async runTidyColumn(colIndex: number | null, fn: StringTransformFn) {
     const dto = this.etl_service.etlDto();
     if (!dto || colIndex == null) return;
-    const col = dto.table.columns[colIndex];
     const newColumns = dto.table.columns.map((col, i) => {
       if (i !== colIndex) return col; // leave other columns unchanged
       const newValues = col.values.map((cell) => {
