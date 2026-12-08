@@ -47,9 +47,9 @@
                       </div>
                     }
 
-                    @if (searchingIndices.has(i) || c.suggestedTerms.length === 0) {
+                    @if (activeSearchIndex() === i) {
                       <hpo-ontology-autocomplete
-                        [inputString]="hpoAutocompleteString"
+                        [inputString]="c.originalText"
                         [autocompleteProvider]="autocompleteProvider"
                         [requireConfirmation]="true"
                         popupMenuDirection="down"

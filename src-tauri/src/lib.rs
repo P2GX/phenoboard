@@ -790,14 +790,19 @@ async fn mine_multi_hpo_column(
     cell_values: Vec<String>
 ) -> Result<Vec<MiningConcept>, String> {
     let singleton = state.phenoboard.lock().map_err(|_| "Lock failed")?;
-    let all_concepts: Vec<MiningConcept> = cell_values
-        .into_iter()
-        .enumerate()
-        .flat_map(|(idx, text)| {
-            singleton.get_mining_concepts(idx, &text)
-        })
-        .collect();
-    Ok(all_concepts)
+    // 1. group row indices by identical cell text
+    let mut rows_by_text: HashMap<String, Vec<usize>> = HashMap::new();
+    for (idx, text) in cell_values.into_iter().enumerate() {
+        rows_by_text.entry(text).or_default().push(idx);
+    }
+    let mut out = Vec::new();
+    for (text, rows) in rows_by_text {
+        for mut concept in singleton.get_mining_concepts(rows[0], &text) {
+            concept.row_index_list = rows.clone();// all rows that share this text
+            out.push(concept);
+        }
+    }
+    Ok(out)
 }
 
 /// Get list of unique concepts (in which the row number is fake) for the 

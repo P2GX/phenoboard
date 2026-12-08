@@ -36,7 +36,7 @@ const NOT_APPLICABLE = new Set([
 export class MultiHpoComponent implements AfterViewInit {
   readonly concepts = signal<MiningConcept[]>([]);
   private configService = inject(ConfigService);
-  searchingIndices = new Set<number>();
+  readonly activeSearchIndex = signal<number | null>(null);
   private notificationService = inject(NotificationService);
 
   @ViewChild('dialogEl') dialogEl!: ElementRef<HTMLDialogElement>;
@@ -44,8 +44,6 @@ export class MultiHpoComponent implements AfterViewInit {
   readonly title = input.required<string>();
   readonly initialConcepts = input.required<MiningConcept[]>();
   readonly closed = output<MiningConcept[] | null>();
-
-  hpoAutocompleteString = '';
 
   ngOnInit() {
     const conceptsData = this.initialConcepts() ?? [];
@@ -79,13 +77,17 @@ export class MultiHpoComponent implements AfterViewInit {
     this.concepts.update((list) => {
       const cloned = [...list];
       const c = cloned[index];
-      c.miningStatus =
-        c.miningStatus === MiningStatus.Confirmed ? MiningStatus.Pending : MiningStatus.Confirmed;
+      cloned[index] = {
+        ...c,
+        miningStatus:
+          c.miningStatus === MiningStatus.Confirmed ? MiningStatus.Pending : MiningStatus.Confirmed
+      }
       return cloned;
     });
   }
 
   removeConcept(index: number) {
+    this.activeSearchIndex.set(null);
     this.concepts.update((list) => {
       const cloned = [...list];
       cloned.splice(index, 1);
@@ -104,12 +106,18 @@ export class MultiHpoComponent implements AfterViewInit {
   }
 
   addNewTerm(conceptIndex: number, newMatch: OntologyMatch) {
-    const concept: MiningConcept = this.concepts()[conceptIndex];
-    if (!concept.suggestedTerms.some((t) => t.id === newMatch.id)) {
-      concept.suggestedTerms.push(newMatch);
-    }
-    concept.miningStatus = MiningStatus.Confirmed;
-    this.searchingIndices.delete(conceptIndex);
+    this.concepts.update((list) => {
+      const cloned = [...list];
+      const concept = cloned[conceptIndex];
+      const alreadyThere = concept.suggestedTerms.some((t) => t.id === newMatch.id);
+      cloned[conceptIndex] = {
+        ...concept,
+        suggestedTerms: alreadyThere ? concept.suggestedTerms : [...concept.suggestedTerms, newMatch],
+        miningStatus: MiningStatus.Confirmed,
+      };
+      return cloned;
+    });
+    this.activeSearchIndex.set(null);  
   }
 
   removeTerm(conceptIndex: number, termIndex: number) {
@@ -129,10 +137,11 @@ export class MultiHpoComponent implements AfterViewInit {
   }
 
   startSearch(index: number) {
-    this.searchingIndices.add(index);
+    this.activeSearchIndex.set(index);
   }
 
   private async executeSplit(index: number, delimiter: string): Promise<void> {
+    this.activeSearchIndex.set(null);
     const currentList = this.concepts();
     const concept = currentList[index];
 
