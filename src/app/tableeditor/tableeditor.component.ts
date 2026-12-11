@@ -564,6 +564,17 @@ export class TableEditorComponent {
     });
   }
 
+  private deASCIIfyText(input: string): string {
+  return input
+    .normalize('NFKC')                                   // ligatures, fullwidth forms etc.
+    .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, '-')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, '')   // soft hyphen, zero-width chars, BOM
+    .replace(/\s+/g, ' ')                                // JS \s already covers U+00A0, U+2003 etc.
+    .trim();
+}
+
   /* We receive a multi-HPO column, which has one string for each row of the table. Each cell can have zero, one, or multiple
    * phrases that correspond to HPO terms. (1) mapColumnToMiningConcepts splits the original text on ";" and newline, and returns
    * a list of MiningConcept objects, each of which retains the original row number. (2) We then create a uniqueDictionary of
@@ -574,7 +585,8 @@ export class TableEditorComponent {
    * ancestorString field, and this allows us to distribute the mappings back the each specific row.
    */
   private async getInitialMultipleHpoMapping(col: ColumnDto): Promise<MinedCell[]> {
-    const originalEntries = col.values.map((v) => v.current || v.original);
+    //const originalEntries = col.values.map((v) => v.current || v.original);
+    const originalEntries = col.values.map((v) => this.deASCIIfyText(v.current || v.original));
     const initialConcepts: MiningConcept[] =
       await this.configService.mapColumnToMiningConcepts(originalEntries);
     const uniqueDictionary: MiningConcept[] =

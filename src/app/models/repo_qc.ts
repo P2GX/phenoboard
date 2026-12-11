@@ -15,6 +15,7 @@ export interface QcReport {
 export interface RepoQc {
   repoPath: string;
   cohortCount: number;
+  ppktCount: number;
   errors: QcReport[];
 }
 
