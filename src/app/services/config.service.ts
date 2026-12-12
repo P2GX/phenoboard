@@ -18,7 +18,7 @@ import {
   VariantDto,
 } from '../../../libs/ui/src/lib/models/variant_dto';
 
-import { OnsetConflict, OnsetResolution, RepoQc } from '../models/repo_qc';
+import { OnsetConflict, OnsetResolution, RepoQc, UpdateProgress, UpdateReport } from '../models/repo_qc';
 import { ComparisonReport } from '../models/comparison';
 import { PpktSaveCheckResult } from '../models/status_dto';
 import { ask } from '@tauri-apps/plugin-dialog';
@@ -29,6 +29,7 @@ import {
 } from 'ng-hpo-uikit';
 import { catchError, from, Observable, of } from 'rxjs';
 import { ColumnTableDto, EtlDto } from '@workspace/ui';
+import { listen } from '@tauri-apps/api/event';
 
 @Injectable({
   providedIn: 'root',
@@ -425,6 +426,14 @@ async resolveOnsetConflicts(cohort: CohortData, resolutions: OnsetResolution[]):
     return await invoke<HpoGroupMap>('get_hpo_terms_by_toplevel', {
       cohort: cohortDto,
     });
+  }
+
+  async updateAllPpkt(dir: string): Promise<UpdateReport> {
+    return await invoke<UpdateReport>('update_all_ppkt', { dir });
+  }
+
+  onUpdateProgress(cb: (p: UpdateProgress) => void) {
+    return listen<UpdateProgress>('update-progress', (e) => cb(e.payload));
   }
 
   async saveHtmlReport(cohortDto: CohortData): Promise<void> {

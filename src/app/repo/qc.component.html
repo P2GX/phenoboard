@@ -35,6 +35,21 @@
         ]"
       />
     </div>
+    <div class="action-row">
+  <button (click)="updateAllPpkt()" [disabled]="updating()" class="btn-primary-fixed">
+    @if (updating()) {
+      <span class="loader"></span>
+    }
+    {{ updating() ? 'Updating...' : 'Update all phenopackets' }}
+  </button>
+  <hpo-help-button
+    title="Update all phenopackets"
+    [lines]="[
+      'Updates HPO term identifiers and labels in every cohort of a phenopacket-store directory to the HPO version currently loaded.',
+      'This rewrites the cohort files on disk. Commit or back up the repository first.',
+    ]"
+  />
+</div>
   </div>
 
   @if (errorMessage()) {
@@ -216,4 +231,18 @@
     (compareRequested)="onCompareRequested($event)"
     (cancelRequested)="onCompareCancelled()"
   />
+}
+
+@if (updateProgress(); as p) {
+  @if (updating()) {
+    <p>Cohort {{ p.current }} / {{ p.total }}: {{ p.cohort }}</p>
+  }
+}
+
+@if (updateReport(); as r) {
+  <div class="stat-card">
+    <span class="stat-label">Update complete</span>
+    <span class="stat-value">{{ r.updated }} of {{ r.processed }} cohorts updated</span>
+    <span class="stat-label truncate" [title]="r.directory">{{ r.directory }}</span>
+  </div>
 }

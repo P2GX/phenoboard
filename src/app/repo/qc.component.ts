@@ -10,6 +10,8 @@ import { HelpService } from '../services/help.service';
 import { HelpButtonComponent } from 'ng-hpo-uikit';
 import { CompareDialogComponent, CompareFiles } from '../util/comparewidget/compare-dialog.component';
 import { ComparisonReport } from '../models/comparison';
+import { open } from '@tauri-apps/plugin-dialog';
+import { UpdateProgress, UpdateReport } from '../models/repo_qc';
 
 @Component({
   selector: 'app-status',
@@ -40,6 +42,10 @@ export class QcComponent implements OnInit {
   comparisonFiles = signal<CompareFiles | null>(null);
   comparisonResult = signal<ComparisonReport | null>(null);
 
+  updating = signal(false);
+  updateProgress = signal<UpdateProgress | null>(null);
+  updateReport = signal<UpdateReport | null>(null);
+
   // A computed signal to quickly check if the files are identical
   isIdentical = computed(() => {
     const report = this.comparisonResult();
@@ -59,6 +65,7 @@ export class QcComponent implements OnInit {
     this.errorMessage.set(null);
     try {
       this.repoQc = await this.configService.fetchRepoQc();
+      this.showOnly('repoQc');
     } catch (err: unknown) {
       this.notificationService.showError(
         `Could not load QC data: ${err instanceof Error ? err : String(err)}`,
@@ -93,6 +100,7 @@ export class QcComponent implements OnInit {
 
     try {
       const report = await this.configService.compareTwoPhenopackets(files.path1, files.path2);
+      this.showOnly('comparison');
       this.comparisonResult.set(report);
     } catch (err) {
       this.errorMessage.set('Failed to compare phenopackets.');
@@ -137,5 +145,36 @@ export class QcComponent implements OnInit {
       Message: 'pill-message',
     };
     return classes[domain];
+  }
+
+  async updateAllPpkt(): Promise<void> {
+    const dir = await open({ directory: true, multiple: false,
+                            title: 'Select phenopacket-store notebooks directory' });
+    if (!dir || typeof dir !== 'string') return;
+
+    this.updating.set(true);
+    this.updateProgress.set(null);
+    const unlisten = await this.configService.onUpdateProgress((p) =>
+      this.updateProgress.set(p));
+    try {
+      this.showOnly('update');
+      this.updateReport.set(await this.configService.updateAllPpkt(dir));
+    } catch (err) {
+      this.notificationService.showError(`Update failed: ${err}`);
+    } finally {
+      unlisten();
+      this.updating.set(false);
+    }
+  }
+
+  /** Keep only one result panel visible at a time. */
+  private showOnly(panel: 'repoQc' | 'comparison' | 'update'): void {
+    if (panel !== 'repoQc') this.repoQc = null;
+    if (panel !== 'comparison') this.comparisonResult.set(null);
+    if (panel !== 'update') {
+      this.updateReport.set(null);
+      this.updateProgress.set(null);
+    }
+    this.errorMessage.set(null);
   }
 }

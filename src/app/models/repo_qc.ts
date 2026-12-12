@@ -28,3 +28,15 @@ export interface OnsetConflict {
 export interface OnsetResolution {
   rowIndex: number; redundantTermId: string; moveTo: string | null;
 }
+
+export interface UpdateReport {
+  directory: string;
+  processed: number;
+  updated: number;
+}
+
+export interface UpdateProgress {
+  current: number;
+  total: number;
+  cohort: string;
+}
