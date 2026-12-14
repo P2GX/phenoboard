@@ -115,7 +115,7 @@ export const MOCK_SHELF = [
   { id: 'HP:0004322', label: 'Short stature' },
   { id: 'HP:0001252', label: 'Hypotonia' },
   // A very long term to test CSS wrapping
-  { id: 'HP:0001297', label: 'Abnormality of lateral ventricle morphology' }
+  { id: 'HP:0030047', label: 'Abnormality of lateral ventricle morphology' }
 ];
 ```
 

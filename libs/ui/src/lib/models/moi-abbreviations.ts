@@ -7,7 +7,6 @@ export const MOI_ABBREVIATIONS: Record<string, string> = {
   'HP:0001419': 'XLR',  // X-linked recessive inheritance
   'HP:0001427': 'MI',   // Mitochondrial inheritance
   'HP:0001450': 'YL',   // Y-linked inheritance
-  'HP:0010985': 'GD',   // Gonosomal dominant inheritance
   'HP:0003745': 'SP',   // Sporadic
   'HP:0001426': 'NMI',   // "Non-Mendelian inheritance",
   'HP:0001442': 'SM',   // Typified by somatic mosaicism
