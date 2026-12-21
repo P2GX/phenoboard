@@ -30,9 +30,11 @@ import {
   HpoTwostepData,
   OntologyMatch,
   PolishedHpoAnnotation,
+  HpoSonographyDialogComponent, SonographyDialogData, sonographyDefaults
 } from 'ng-hpo-uikit';
 import { HpoDialogWrapperComponent } from '../util/hpo-dialog-wrapper/hpo-dialog-wrapper.component';
 import { PmidService } from '../services/pmid_service';
+
 
 /**
  * Component to add a single case using text mining and HPO autocompletion.
@@ -40,7 +42,8 @@ import { PmidService } from '../services/pmid_service';
 @Component({
   selector: 'app-addcase',
   standalone: true,
-  imports: [FormsModule, HelpButtonComponent, AdddemoComponent, PubmedComponent, IconComponent, ConfirmDialogComponent, HpoDialogWrapperComponent, AddVariantComponent],
+  imports: [FormsModule, HelpButtonComponent, AdddemoComponent, PubmedComponent, IconComponent, ConfirmDialogComponent, HpoDialogWrapperComponent, AddVariantComponent,
+          HpoSonographyDialogComponent],
   templateUrl: './addcase.component.html',
   styleUrl: './addcase.component.scss',
 })
@@ -102,7 +105,8 @@ export class AddcaseComponent {
 
   readonly ageEntries = computed(() => this.ageService.selectedTerms());
 
-
+  showSonography = signal(false);
+  protected sonoData?: SonographyDialogData;
 
   demographicSummary = computed<string | null>(() => {
     const value = this.demographData(); // Angular automatically tracks this dependency
@@ -276,7 +280,7 @@ export class AddcaseComponent {
 
   showVariantEditor = signal(false);
   variantEditorData = signal<VariantKind | null>(null);
-  
+
 
 openVariantEditor(varKind: VariantKind): void {
   this.variantEditorData.set(varKind); //= { rowId: /* whatever rowId this dialog is scoped to */, kind: varKind };
@@ -547,4 +551,44 @@ onConfirmDialogResult(confirmed: boolean): void {
       return data;
     });
   };
+
+  openSonographyDialog(): void {
+    this.sonoData = {
+      entities: sonographyDefaults(),
+      ageForExcluded: false,        // toCellValue cannot store it (see above)
+    };
+    this.showSonography.set(true);
+  }
+
+  onSonographyResult(anns?: PolishedHpoAnnotation[]): void {
+    this.showSonography.set(false);
+    if (!anns) return;                       // cancelled
+    const merged = this.mergeByTerm(anns);
+    const incoming: HpoTermData[] = merged.map(pa => ({
+      termDuplet: { hpoLabel: pa.label, hpoId: pa.termId },
+      entry: toCellValue(pa),
+    }));
+    // add to existing annotations instead of replacing them, skipping terms already present
+    this.hpoAnnotations.update(cur => {
+      const have = new Set(cur.map(a => a.termDuplet.hpoId));
+      return [...cur, ...incoming.filter(a => !have.has(a.termDuplet.hpoId))];
+    });
+  }
+
+  /** One annotation per term: observed beats excluded; among observed, the earliest age wins. */
+  private mergeByTerm(anns: PolishedHpoAnnotation[]): PolishedHpoAnnotation[] {
+    const days = (s?: string) => {
+      const p = s ? this.ageService.parseGestationalAge(s) : null;
+      return p ? p.weeks * 7 + p.days : Infinity;
+    };
+    const best = new Map<string, PolishedHpoAnnotation>();
+    for (const a of anns) {
+      const prev = best.get(a.termId);
+      if (!prev || (prev.excluded && !a.excluded) ||
+          (prev.excluded === a.excluded && days(a.onsetString) < days(prev.onsetString))) {
+        best.set(a.termId, a);
+      }
+    }
+    return [...best.values()];
+  }
 }

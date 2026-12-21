@@ -54,7 +54,7 @@
           </div>
           <button (click)="resetPmidDto()" class="btn-outline-primary btn-small">Reset</button>
         </div>
-      
+
     }
   </section>
 
@@ -94,16 +94,20 @@
       />
     </div>
 
-    @if (showTwoStepHpoButton()) {
-      <button
-        type="button"
-        (click)="openHpoTwoStepDialog()"
-        class="btn-outline-primary"
-        [disabled]="!hpoInitialized()"
-      >
-        ➕ Add HPO Annotations
+        <div class="button-row">
+      @if (showTwoStepHpoButton()) {
+        <button type="button" (click)="openHpoTwoStepDialog()"
+                class="btn-outline-primary" [disabled]="!hpoInitialized()">
+          ➕ Add HPO Annotations
+        </button>
+      }
+      <button type="button" (click)="openSonographyDialog()"
+              class="btn btn-ghost btn-small sonography-btn" [disabled]="!hpoInitialized()">
+        ➕ Add prenatal sonography
       </button>
-    } @else {
+    </div>
+
+    @if (!showTwoStepHpoButton()) {
       <div class="token-list">
         <div class="tokens">
           @for (annot of hpoAnnotations(); track annot; let isLast = $last) {
@@ -171,10 +175,10 @@
 @if (isDemoDialogOpen()) {
   <div class="modal-backdrop" (click)="closeAddDemoDialog()">
     <div class="modal-window demo-modal-dimensions" (click)="$event.stopPropagation()">
-      <app-adddemo 
+      <app-adddemo
         [initialData]="demographData()"
         (demoSubmitted)="onDemoFormSubmitted($event)"
-        (cancelled)="closeAddDemoDialog()"> 
+        (cancelled)="closeAddDemoDialog()">
       </app-adddemo>
     </div>
   </div>
@@ -197,6 +201,10 @@
     [dialogData]="hpoDialogData!"
     (result)="onHpoDialogResult($event)"
   ></app-hpo-dialog-wrapper>
+}
+
+@if (showSonography()) {
+  <hpo-sonography-dialog [data]="sonoData!" (done)="onSonographyResult($event)" />
 }
 
 @if (showVariantEditor() && variantEditorData(); as vardat) {
