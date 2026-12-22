@@ -8,7 +8,7 @@ import {
   ReactiveFormsModule,
   AbstractControl,
 } from '@angular/forms';
-import { AgeService, HpoGestationalAgeInputComponent, HpoTermDuplet } from 'ng-hpo-uikit';
+import { AgeService, HpoTermDuplet } from 'ng-hpo-uikit';
 import { defaultDemographDto, DemographDto } from '../models/demograph_dto';
 import { asciiValidator, IndividualCommentComponent } from '@workspace/ui';
 import { IconComponent, HelpButtonComponent, HpoAgeSelectorDialogComponent } from 'ng-hpo-uikit';
@@ -24,8 +24,7 @@ import { IconComponent, HelpButtonComponent, HpoAgeSelectorDialogComponent } fro
     HelpButtonComponent,
     IconComponent,
     IndividualCommentComponent,
-    HpoAgeSelectorDialogComponent,
-    HpoGestationalAgeInputComponent
+    HpoAgeSelectorDialogComponent
 ],
   templateUrl: './adddemo.component.html',
   styleUrls: ['./adddemo.component.scss'],
@@ -162,9 +161,7 @@ export class AdddemoComponent implements OnInit {
   setCause(t: HpoTermDuplet | null): void {
     this.demoForm.patchValue({ causeOfDeath: t });
   }
-  onTimeOfDeath(v: string | null): void {
-    this.demoForm.patchValue({ timeOfDeath: v ?? 'na' });
-  }
+
 }
 
 
