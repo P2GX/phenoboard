@@ -131,7 +131,14 @@ export class AddcaseComponent {
     };
 
     const humanReadableSex = sexLabels[value.sex] || 'unknown sex';
-    const deceasedLab = deceasedLabels[value.deceased] || 'unknown vital status';
+    let deceasedLab = deceasedLabels[value.deceased] || 'unknown vital status';
+    if (value.deceased === 'yes') {
+      const details = [
+        value.causeOfDeath?.hpoLabel,
+        value.timeOfDeath && value.timeOfDeath !== 'na' ? value.timeOfDeath : null,
+      ].filter(Boolean).join(', ');
+      deceasedLab = details ? `${deceasedLab} (${details})` : deceasedLab;
+    }
     const baseInfo = [details && `${details}`, `${humanReadableSex}`, `${deceasedLab}`]
       .filter(Boolean)
       .join('; ');
@@ -177,6 +184,8 @@ export class AddcaseComponent {
       ageOfOnset: demo.ageOfOnset,
       ageAtLastEncounter: demo.ageAtLastEncounter,
       deceased: demo.deceased,
+      timeOfDeath: demo.timeOfDeath,
+      causeOfDeath: demo.causeOfDeath,
       sex: demo.sex,
     };
     const allele_keys: string[] = allelesArr.filter((a) => a.variantKey).map((a) => a.variantKey!);

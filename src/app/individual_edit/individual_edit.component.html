@@ -1,94 +1,86 @@
-<dialog #nativeDialog class="dialog" (close)="onNativeClose()">
-  <div class="dialog__wrapper">
-    <header class="dialog__header">
-      <h2>Edit Individual</h2>
-    </header>
+<dialog #nativeDialog class="phenoboard-dialog individual-edit" (close)="onNativeClose()">
+  <h2 class="phenoboard-dialog__title">Edit Individual</h2>
 
-    <section class="dialog__body">
-      <form [formGroup]="form">
+  <div class="phenoboard-dialog__body">
+    <form [formGroup]="form" class="ie-grid">
+      <!-- full-width fields -->
+      <div class="form-field ie-wide">
+        <label for="title">Title</label>
+        <input id="title" formControlName="title" />
+      </div>
+
+      <div class="form-field">
+        <label for="pmid">PMID</label>
+        <input id="pmid" formControlName="pmid" />
+      </div>
+      <div class="form-field">
+        <label for="individualId">Individual ID</label>
+        <input id="individualId" formControlName="individualId" />
+      </div>
+
+      <div class="form-field">
+        <label for="sex">Sex</label>
+        <select id="sex" formControlName="sex">
+          <option value="M">Male (M)</option>
+          <option value="F">Female (F)</option>
+          <option value="O">Other (O)</option>
+          <option value="U">Unknown (U)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="deceased">Deceased</label>
+        <select id="deceased" formControlName="deceased">
+          <option value="yes">yes</option>
+          <option value="no">no</option>
+          <option value="na">na</option>
+        </select>
+      </div>
+
+      @for (f of ageFields; track f.key) {
+        @if (f.key !== 'timeOfDeath' || isDeceased) {
+          <div class="form-field">
+            <div class="age-row">
+              <button type="button" class="btn-outline-primary age-btn" (click)="openAge(f.key)">
+                {{ f.label }}: <strong>{{ hasAge(f.key) ? ageValue(f.key) : 'set…' }}</strong>
+              </button>
+              @if (hasAge(f.key)) {
+                <button type="button" class="btn btn-ghost btn-small" (click)="clearAge(f.key)"
+                        title="Clear this age">✕</button>
+              }
+            </div>
+          </div>
+        }
+      }
+
+      @if (isDeceased) {
         <div class="form-field">
-          <label for="pmid">PMID</label>
-          <input id="pmid" formControlName="pmid" />
-        </div>
-
-        <div class="form-field">
-          <label for="title">Title</label>
-          <input id="title" formControlName="title" />
-        </div>
-
-        <div class="form-field">
-          <label for="individualId">Individual ID</label>
-          <input id="individualId" formControlName="individualId" />
-        </div>
-
-        <div class="form-field">
-          <label for="comment">Comment</label>
-          <textarea id="comment" formControlName="comment"></textarea>
-        </div>
-
-        <div class="form-field">
-          <label for="ageOfOnset">Age of onset</label>
-          <input
-            id="ageOfOnset"
-            placeholder="Enter ISO8601 (e.g. P12Y6M)"
-            formControlName="ageOfOnset"
-            list="age-terms" />
-          @if (form.get('ageOfOnset')?.invalid && form.get('ageOfOnset')?.touched) {
-            <span class="field-error">Invalid age format (must be ISO8601 or known HPO onset term)</span>
-          }
-        </div>
-
-        <div class="form-field">
-          <label for="ageAtLastEncounter">Age at last encounter</label>
-          <input
-            id="ageAtLastEncounter"
-            placeholder="Enter ISO8601 (e.g. P12Y6M)"
-            formControlName="ageAtLastEncounter"
-            list="age-terms" />
-          @if (form.get('ageAtLastEncounter')?.invalid && form.get('ageAtLastEncounter')?.touched) {
-            <span class="field-error">Invalid age format (must be ISO8601 or known HPO onset term)</span>
-          }
-        </div>
-
-        <!-- shared datalist for both age fields -->
-        <datalist id="age-terms">
-          @for (term of ageInputService.ALLOWED_AGE_LABELS; track term) {
-            <option [value]="term"></option>
-          }
-        </datalist>
-
-        <div class="form-field">
-          <label for="sex">Sex</label>
-          <select id="sex" formControlName="sex">
-            <option value="M">Male (M)</option>
-            <option value="F">Female (F)</option>
-            <option value="O">Other (O)</option>
-            <option value="U">Unknown (U)</option>
+          <label for="causeOfDeath">Cause of death</label>
+          <select id="causeOfDeath" formControlName="causeOfDeath" [compareWith]="compareCause">
+            <option [ngValue]="null">not given</option>
+            @for (c of causeOptions; track c.hpoId) {
+              <option [ngValue]="c">{{ c.hpoLabel }}</option>
+            }
           </select>
-          @if (form.get('sex')?.invalid && form.get('sex')?.touched) {
-            <span class="field-error">Sex is required</span>
-          }
         </div>
+      }
 
-        <div class="form-field">
-          <label for="deceased">Deceased</label>
-          <select id="deceased" formControlName="deceased">
-            <option value="yes">yes</option>
-            <option value="no">no</option>
-            <option value="na">na</option>
-          </select>
-          @if (form.get('deceased')?.invalid && form.get('deceased')?.touched) {
-            <span class="field-error">Deceased is required</span>
-          }
-        </div>
-      </form>
-    </section>
+      <div class="form-field ie-wide">
+        <label for="comment">Comment</label>
+        <textarea id="comment" formControlName="comment" rows="4"></textarea>
+      </div>
 
-    <footer class="dialog__footer">
-      <button type="button" class="btn-outline-cancel" (click)="cancel()">Cancel</button>
-      <button type="button" class="btn-outline-primary" (click)="save()" [disabled]="form.invalid">
-        Save
-      </button>
-    </footer>
+
+    </form>
   </div>
+
+  <div class="phenoboard-dialog__footer">
+    <button type="button" class="btn-outline-cancel" (click)="cancel()">Cancel</button>
+    <button type="button" class="btn-outline-primary" (click)="save()" [disabled]="form.invalid">Save</button>
+  </div>
+  <hpo-age-selector-dialog
+    #ageDlg
+    [currentSelection]="activeAgeString()"
+    (selected)="onAgeChosen($event)"
+    (dismissed)="onAgeDismissed()" />
 </dialog>
+

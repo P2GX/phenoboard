@@ -1,6 +1,6 @@
 <div class="page-container">
   @if (cohortData(); as cohort) {
-    <app-cohort-summary 
+    <app-cohort-summary
     [cohort]="cohort"
     (updateAcronym)="handleAcronym($any($event))"
     (updateMoi)="handleMoi($any($event))"
@@ -479,7 +479,12 @@
       }
       <li>Onset: {{ currentRow.individualData.ageOfOnset }}</li>
       <li>Age: {{ currentRow.individualData.ageAtLastEncounter }}</li>
-      <li>Deceased: {{ currentRow.individualData.deceased }}</li>
+      <li>Deceased: {{ currentRow.individualData.deceased }}
+        @if (currentRow.individualData.deceased === 'yes') {
+          ({{ currentRow.individualData.causeOfDeath?.hpoLabel ?? 'cause not given' }},
+          {{ currentRow.individualData.timeOfDeath }})
+        }
+      </li>
       <li>Sex: {{ currentRow.individualData.sex }}</li>
     </ul>
     <div class="row-info-actions">

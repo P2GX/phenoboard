@@ -8,10 +8,12 @@ import {
   ReactiveFormsModule,
   AbstractControl,
 } from '@angular/forms';
-import { AgeService } from 'ng-hpo-uikit';
+import { AgeService, HpoGestationalAgeInputComponent, HpoTermDuplet } from 'ng-hpo-uikit';
 import { defaultDemographDto, DemographDto } from '../models/demograph_dto';
 import { asciiValidator, IndividualCommentComponent } from '@workspace/ui';
 import { IconComponent, HelpButtonComponent, HpoAgeSelectorDialogComponent } from 'ng-hpo-uikit';
+
+
 
 @Component({
   selector: 'app-adddemo',
@@ -22,7 +24,8 @@ import { IconComponent, HelpButtonComponent, HpoAgeSelectorDialogComponent } fro
     HelpButtonComponent,
     IconComponent,
     IndividualCommentComponent,
-    HpoAgeSelectorDialogComponent
+    HpoAgeSelectorDialogComponent,
+    HpoGestationalAgeInputComponent
 ],
   templateUrl: './adddemo.component.html',
   styleUrls: ['./adddemo.component.scss'],
@@ -44,6 +47,12 @@ export class AdddemoComponent implements OnInit {
   activeAgeControl = signal<AbstractControl | null>(null);
   activeAgeString = computed(() => (this.activeAgeControl()?.value as string | null) ?? '');
 
+  readonly causeOptions: HpoTermDuplet[] = [
+    { hpoId: 'HP:0030449', hpoLabel: 'Therapeutic abortion' },
+    { hpoId: 'HP:0003826', hpoLabel: 'Stillbirth' },
+    { hpoId: 'HP:0005268', hpoLabel: 'Miscarriage' },
+  ];
+
 
   demoForm: FormGroup = this.initForm();
 
@@ -52,6 +61,9 @@ export class AdddemoComponent implements OnInit {
     if (initial) {
       this.demoForm.patchValue(initial);
     }
+    this.demoForm.get('deceased')!.valueChanges.subscribe(v => {
+      if (v !== 'yes') this.demoForm.patchValue({ timeOfDeath: 'na', causeOfDeath: null });
+    });
   }
 
   private initForm(): FormGroup {
@@ -66,6 +78,8 @@ export class AdddemoComponent implements OnInit {
       ],
       sex: [dto.sex, Validators.required],
       deceased: [dto.deceased, Validators.required],
+      timeOfDeath: [dto.timeOfDeath, [Validators.required, this.ageService.validator()]],
+      causeOfDeath: [dto.causeOfDeath],
       comment: [dto.comment, asciiValidator()],
     });
   }
@@ -130,12 +144,26 @@ export class AdddemoComponent implements OnInit {
       ageAtLastEncounter: 'na',
       sex: null,
       deceased: null,
+      timeOfDeath: 'na',
+      causeOfDeath: null,
       comment: '',
     });
   }
 
   cancel(): void {
     this.cancelled.emit();
+  }
+
+  isDeceased(): boolean { return this.demoForm.get('deceased')?.value === 'yes'; }
+
+  isCause(t: HpoTermDuplet): boolean {
+    return this.demoForm.get('causeOfDeath')?.value?.hpoId === t.hpoId;
+  }
+  setCause(t: HpoTermDuplet | null): void {
+    this.demoForm.patchValue({ causeOfDeath: t });
+  }
+  onTimeOfDeath(v: string | null): void {
+    this.demoForm.patchValue({ timeOfDeath: v ?? 'na' });
   }
 }
 

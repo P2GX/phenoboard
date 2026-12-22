@@ -190,6 +190,33 @@
           }
         </div>
       </div>
+      @if (isDeceased()) {
+        <div class="field-group">
+          <label class="field-label">Time of death (gestational age)</label>
+          <hpo-gestational-age-input label=""
+            [value]="demoForm.get('timeOfDeath')?.value === 'na' ? null : demoForm.get('timeOfDeath')?.value"
+            (valueChange)="onTimeOfDeath($event)" />
+          <button type="button" class="btn btn-ghost btn-small" (click)="openAgeWizard('timeOfDeath')">
+            Other age…
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Cause of death</label>
+          <div class="segmented-control">
+            <label class="segment-item" [class.is-active]="!demoForm.get('causeOfDeath')?.value">
+              <input type="radio" class="hidden-radio" (change)="setCause(null)" />
+              <span class="segment-label">not given</span>
+            </label>
+            @for (c of causeOptions; track c.hpoId) {
+              <label class="segment-item" [class.is-active]="isCause(c)">
+                <input type="radio" class="hidden-radio" (change)="setCause(c)" />
+                <span class="segment-label">{{ c.hpoLabel }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
 
       <!-- 5. Deceased -->
       <div class="field-group flex-1">

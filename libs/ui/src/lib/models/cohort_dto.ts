@@ -5,16 +5,18 @@
 import { CellValue, HpoTermDuplet } from "./hpo_term_dto";
 import type { HgvsVariant, IntergenicHgvsVariant, StructuralVariant } from "./variant_dto";
 
-export type HpoGroupMap = Record<string, HpoTermDuplet[]>; 
+export type HpoGroupMap = Record<string, HpoTermDuplet[]>;
 
 export interface IndividualData {
     pmid: string;
-    title: string; 
+    title: string;
     individualId: string;
     comment: string;
     ageOfOnset: string;
     ageAtLastEncounter: string;
     deceased: string;
+    timeOfDeath: string; // 'na' or an age string such as 'G20w3d'
+    causeOfDeath: HpoTermDuplet | null;
     sex: string;
 }
 
@@ -109,10 +111,10 @@ export interface CohortData {
 /// This is used to transmit information about a new disease template
 /// It can be used for Mendelian or Melded
 export function newDiseaseData(
-    diseaseId: string, 
-    diseaseLabel: string, 
-    hgnc: string, 
-    symbol: string, 
+    diseaseId: string,
+    diseaseLabel: string,
+    hgnc: string,
+    symbol: string,
     transcript: string): DiseaseData {
     const gvb_data: GeneVariantData = {
         hgncId: hgnc,
@@ -122,7 +124,7 @@ export function newDiseaseData(
         allele2: 'na',
         variantComment: 'na'
     }
-    
+
     return {
         diseaseId: diseaseId,
         diseaseLabel: diseaseLabel,

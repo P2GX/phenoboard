@@ -1588,8 +1588,8 @@ dependencies = [
 
 [[package]]
 name = "ga4ghphetools"
-version = "0.8.24"
-source = "git+https://github.com/P2GX/ga4ghphetools.git?tag=0.8.24#2eff0fb3ce83470bb7c97267d00c5dc382b2c50b"
+version = "0.8.25"
+source = "git+https://github.com/P2GX/ga4ghphetools.git?tag=0.8.25#7670323f15616dada27e6d08482bcd6b4c12a197"
 dependencies = [
  "calamine",
  "chrono",
@@ -3416,7 +3416,7 @@ dependencies = [
 
 [[package]]
 name = "phenoboard"
-version = "0.6.116"
+version = "0.6.117"
 dependencies = [
  "dirs 7.0.0",
  "fenominal",
