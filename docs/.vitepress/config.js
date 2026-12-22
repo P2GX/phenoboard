@@ -57,7 +57,6 @@ export default {
         items: [
           { text: 'Angular tips', link: '/developers/angular' },
           { text: 'Practical tips', link: '/developers/practical' },
-          { text: 'Linux', link: '/developers/linux' },
           { text: 'Release', link: '/developers/release' },
         ]
       },
