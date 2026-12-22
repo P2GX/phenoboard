@@ -41,3 +41,4 @@ src/app/mocks/
 .claude/worktrees
 .claude/settings.local.json
 .angular
+docs/.vitepress/cache/
