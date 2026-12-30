@@ -33,6 +33,11 @@
             <button type="button" class="acronym-btn acronym-btn--cancel"
                     title="Cancel" aria-label="Cancel"
                     (click)="cancelEditLabel()">✕</button>
+            @if (cohort().diseaseList.length > 1) {
+              <button type="button" class="acronym-btn acronym-btn--cancel"
+                      title="Delete this disease" aria-label="Delete this disease"
+                      (click)="requestDeleteDisease(disease.diseaseId)">🗑️</button>
+            }
           </div>
         }
         @if (disease.geneTranscriptList.length) {

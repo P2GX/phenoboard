@@ -41,6 +41,7 @@ export class CohortSummaryComponent {
     this.showMoiDialog.update((v) => !v);
   }
 
+  deleteDisease = output<string>();
   updateDiseaseLabel = output<{ diseaseIndex: number; label: string }>();
   editingDiseaseIndex = signal<number | null>(null);
   diseaseLabelInput = signal('');
@@ -144,6 +145,14 @@ export class CohortSummaryComponent {
 
   cancelEditLabel(): void {
     this.editingDiseaseIndex.set(null);
+  }
+
+  /* The parent component asks for confirmation before deleting */
+  requestDeleteDisease(diseaseId: string): void {
+    // close the edit forms, which refer to diseases by their position in the list
+    this.editingDiseaseIndex.set(null);
+    this.addingGeneIndex.set(null);
+    this.deleteDisease.emit(diseaseId);
   }
 
   submitDiseaseLabel(): void {

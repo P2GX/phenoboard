@@ -230,6 +230,18 @@ export class PtTemplateComponent {
     return set;
   });
 
+  /* True if the cohort involves more than one gene (e.g., melded), so that each variant needs a gene label */
+  hasMultipleGenes = computed(() => {
+    const genes = new Set<string>(this.alleleGeneByKey().values());
+    for (const d of this.cohortService.cohortData()?.diseaseList ?? []) {
+      for (const g of d.geneTranscriptList ?? []) genes.add(g.geneSymbol);
+    }
+    return genes.size > 1;
+  });
+
+  /* Display mode of the Alleles column */
+  alleleColumnMode = signal<'full' | 'compact' | 'hidden'>('full');
+
   isAlleleValidatedCached(key: string): boolean {
     return this.validatedAlleles().has(key);
   }
@@ -352,8 +364,9 @@ export class PtTemplateComponent {
   onVariantEditorResult(result: VariantDto | undefined): void {
     this.showVariantEditor.set(false);
 
+    // no result means that the user cancelled the dialog
     if (!result) {
-      this.notificationService.showError('Error in open Allele Dialog: Could not retrieve result');
+      this.variantEditorKind.set(null);
       return;
     }
     const { variantKey, isValidated, count } = result;
@@ -1003,7 +1016,12 @@ export class PtTemplateComponent {
   }
 
   handleDeleteRowConfirmation(confirmed: boolean): void {
-    if (!confirmed) return;
+    // always remove the dialog, so that it can be opened again
+    this.deleteRowConfirmData.set(null);
+    if (!confirmed) {
+      this.deleteRowId.set(null);
+      return;
+    }
     const currentCohort = this.cohortData();
     if (!currentCohort) return;
     const rowId = this.deleteRowId();
@@ -1018,7 +1036,54 @@ export class PtTemplateComponent {
       rows: updatedRows,
     });
     this.deleteRowId.set(null);
-    this.deleteRowConfirmData.set(null);
+  }
+
+  private deleteDiseaseId: string | null = null;
+  deleteDiseaseConfirmData = signal<ConfirmDialogData | null>(null);
+
+  openDeleteDisease(diseaseId: string): void {
+    const cohort = this.cohortData();
+    const disease = cohort?.diseaseList.find((d) => d.diseaseId === diseaseId);
+    if (!cohort || !disease) return;
+    // genes that belong to this disease only
+    const otherGenes = new Set(
+      cohort.diseaseList
+        .filter((d) => d.diseaseId !== diseaseId)
+        .flatMap((d) => d.geneTranscriptList.map((g) => g.geneSymbol)),
+    );
+    const orphanGenes = new Set(
+      disease.geneTranscriptList.map((g) => g.geneSymbol).filter((g) => !otherGenes.has(g)),
+    );
+    const geneByKey = this.alleleGeneByKey();
+    const nAffected = cohort.rows.filter((r) =>
+      Object.keys(r.alleleCountMap).some((key) => orphanGenes.has(geneByKey.get(key) ?? '')),
+    ).length;
+    let message = `Delete ${disease.diseaseLabel} (${disease.diseaseId}) from the cohort?`;
+    if (nAffected > 0) {
+      message += ` ${nAffected} individual(s) have variants in ${[...orphanGenes].join(', ')}. These variants are NOT removed; delete them in the Alleles column if they are also wrong.`;
+    }
+    this.deleteDiseaseId = diseaseId;
+    this.deleteDiseaseConfirmData.set({ title: 'Confirm Delete Disease', message });
+  }
+
+  handleDeleteDiseaseConfirmation(confirmed: boolean): void {
+    this.deleteDiseaseConfirmData.set(null);
+    const diseaseId = this.deleteDiseaseId;
+    this.deleteDiseaseId = null;
+    const current = this.cohortData();
+    if (!confirmed || !current || !diseaseId) return;
+    const diseaseList = current.diseaseList.filter((d) => d.diseaseId !== diseaseId);
+    this.cohortService.setCohortData({
+      ...current,
+      // a cohort with a single disease is no longer melded
+      cohortType: diseaseList.length === 1 ? 'mendelian' : current.cohortType,
+      diseaseList,
+      rows: current.rows.map((r) => ({
+        ...r,
+        diseaseIdList: r.diseaseIdList.filter((id) => id !== diseaseId),
+      })),
+    });
+    this.notificationService.showSuccess(`Deleted disease ${diseaseId}`);
   }
 
   /* Get Links for display with summary of cohort */

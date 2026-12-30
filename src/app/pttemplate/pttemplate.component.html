@@ -5,11 +5,23 @@
     (updateAcronym)="handleAcronym($any($event))"
     (updateMoi)="handleMoi($any($event))"
     (addGene)="handleAddGene($event)"
-    (updateDiseaseLabel)="handleDiseaseLabel($event)"/>
+    (updateDiseaseLabel)="handleDiseaseLabel($event)"
+    (deleteDisease)="openDeleteDisease($event)"/>
   } @else {
     <p>Cohort not initialized.</p>
   }
     <div class="hpo-filter-row">
+      <label for="alleleColumnMode" class="hint-text">Alleles column:</label>
+      <select
+        id="alleleColumnMode"
+        class="filter-select"
+        [value]="alleleColumnMode()"
+        (change)="alleleColumnMode.set($any($event.target).value)"
+      >
+        <option value="full">Full</option>
+        <option value="compact">Compact</option>
+        <option value="hidden">Hidden</option>
+      </select>
       <label for="hpoFilter" class="hint-text">Filter HPO columns:</label>
       <select
         id="hpoFilter"
@@ -55,7 +67,9 @@
               <tr>
                 <th class="narrow-column bottom-align sticky-col">Individual ID</th>
 
-                <th class="narrow-column bottom-align">Alleles</th>
+                @if (alleleColumnMode() !== 'hidden') {
+                  <th class="narrow-column bottom-align">Alleles</th>
+                }
                 <!-- The following creates the series of headers for the HPO columns.
             The function shouldDisplayHpoColumn allows the user to focus on 1-10 columns at a time-->
                 @if (cohort) {
@@ -100,112 +114,136 @@
 
                   <!-- Second column for gene/allele -->
 
+                  @if (alleleColumnMode() !== 'hidden') {
                   <td class="relative narrow-column">
-                    @if (row.alleles.length === 0) {
-                      <button
-                        cdkOverlayOrigin
-                        #originList="cdkOverlayOrigin"
-                        #originEmpty="cdkOverlayOrigin"
-                        class="allele-btn allele-btn-add"
-                        (click)="openAddAlleleRowId = row.id"
-                      >
-                        +
-                      </button>
-                      <app-popover [trigger]="originList" [isOpen]="openAddAlleleRowId === row.id">
-                        <ng-container *ngTemplateOutlet="alleleMenuContent"></ng-container>
-                      </app-popover>
-                    }
-                    @for (allele of row.alleles; track allele.key) {
-                      <div class="allele-row">
-                        <div class="allele-content">
+                    @if (alleleColumnMode() === 'compact') {
+                      @for (allele of row.alleles; track allele.key) {
+                        <div class="allele-content" [title]="(allele.geneSymbol ?? '') + ' ' + (allele.shortDisplay ?? allele.key)">
                           <span
                             class="allele-status-dot"
                             [ngClass]="allele.validated ? 'allele-dot-valid' : 'allele-dot-invalid'"
-                            [title]="allele.validated ? 'Validated' : 'Not validated'"
                           ></span>
-                          @if (allele.isAdditionalGene) {
-                            <span class="allele-gene-badge" [title]="'Variant in additional gene ' + allele.geneSymbol">
+                          @if (allele.geneSymbol && (hasMultipleGenes() || allele.isAdditionalGene)) {
+                            <span class="allele-gene-badge" [class.allele-gene-badge-additional]="allele.isAdditionalGene">
                               {{ allele.geneSymbol }}
                             </span>
                           }
-                          <span class="cursor-pointer">
-                            {{ allele.shortDisplay }}
-                          </span>
+                          <span class="allele-compact-text">{{ allele.shortDisplay }}</span>
+                          <span>×{{ allele.count }}</span>
                         </div>
-                        <div class="allele-count-grid">
-                          <button
-                            class="allele-btn allele-btn-count"
-                            [ngClass]="{ 'selected-count': allele.count === 1 }"
-                            (click)="onAlleleCountChange(allele.key, row.id, 1)"
-                          >
-                            1
-                          </button>
-                          <button
-                            class="allele-btn allele-btn-count"
-                            [ngClass]="{ 'selected-count': allele.count === 2 }"
-                            (click)="onAlleleCountChange(allele.key, row.id, 2)"
-                          >
-                            2
-                          </button>
-                          <button
-                            class="allele-btn allele-btn-delete"
-                            (click)="onAlleleCountChange(allele.key, row.id, 0)"
-                          >
-                            🗑️
-                          </button>
-                          <button
-                            cdkOverlayOrigin
-                            #originList="cdkOverlayOrigin"
-                            class="allele-btn allele-btn-add"
-                            (click)="setActivePopover(row.id, allele.key)"
-                          >
-                            +
-                          </button>
-                          <app-popover
-                            [trigger]="originList"
-                            [isOpen]="isPopoverOpen(row.id, allele.key)"
-                          >
-                            <ng-container *ngTemplateOutlet="alleleMenuContent"></ng-container>
-                          </app-popover>
+                      }
+                    } @else {
+                      @if (row.alleles.length === 0) {
+                        <button
+                          cdkOverlayOrigin
+                          #originList="cdkOverlayOrigin"
+                          #originEmpty="cdkOverlayOrigin"
+                          class="allele-btn allele-btn-add"
+                          (click)="openAddAlleleRowId = row.id"
+                        >
+                          +
+                        </button>
+                        <app-popover [trigger]="originList" [isOpen]="openAddAlleleRowId === row.id">
+                          <ng-container *ngTemplateOutlet="alleleMenuContent"></ng-container>
+                        </app-popover>
+                      }
+                      @for (allele of row.alleles; track allele.key) {
+                        <div class="allele-row">
+                          <div class="allele-content">
+                            <span
+                              class="allele-status-dot"
+                              [ngClass]="allele.validated ? 'allele-dot-valid' : 'allele-dot-invalid'"
+                              [title]="allele.validated ? 'Validated' : 'Not validated'"
+                            ></span>
+                            @if (allele.geneSymbol && (hasMultipleGenes() || allele.isAdditionalGene)) {
+                              <span
+                                class="allele-gene-badge"
+                                [class.allele-gene-badge-additional]="allele.isAdditionalGene"
+                                [title]="(allele.isAdditionalGene ? 'Variant in additional gene ' : 'Gene ') + allele.geneSymbol"
+                              >
+                                {{ allele.geneSymbol }}
+                              </span>
+                            }
+                            <span class="cursor-pointer">
+                              {{ allele.shortDisplay }}
+                            </span>
+                          </div>
+                          <div class="allele-count-grid">
+                            <button
+                              class="allele-btn allele-btn-count"
+                              [ngClass]="{ 'selected-count': allele.count === 1 }"
+                              (click)="onAlleleCountChange(allele.key, row.id, 1)"
+                            >
+                              1
+                            </button>
+                            <button
+                              class="allele-btn allele-btn-count"
+                              [ngClass]="{ 'selected-count': allele.count === 2 }"
+                              (click)="onAlleleCountChange(allele.key, row.id, 2)"
+                            >
+                              2
+                            </button>
+                            <button
+                              class="allele-btn allele-btn-delete"
+                              (click)="onAlleleCountChange(allele.key, row.id, 0)"
+                            >
+                              🗑️
+                            </button>
+                            <button
+                              cdkOverlayOrigin
+                              #originList="cdkOverlayOrigin"
+                              class="allele-btn allele-btn-add"
+                              (click)="setActivePopover(row.id, allele.key)"
+                            >
+                              +
+                            </button>
+                            <app-popover
+                              [trigger]="originList"
+                              [isOpen]="isPopoverOpen(row.id, allele.key)"
+                            >
+                              <ng-container *ngTemplateOutlet="alleleMenuContent"></ng-container>
+                            </app-popover>
+                          </div>
                         </div>
-                      </div>
-                    }
+                      }
 
-                    <ng-template #alleleMenuContent>
-                      <div class="allele-menu-grid">
-                        <button
-                          type="button"
-                          class="allele-tile"
-                          (click)="addAllele(row.id, VariantKind.HGVS); openAddAlleleRowId = null"
-                        >
-                          HGVS
-                        </button>
-                        <button
-                          type="button"
-                          class="allele-tile"
-                          (click)="addAllele(row.id, VariantKind.SV); openAddAlleleRowId = null"
-                        >
-                          SV
-                        </button>
-                        <button
-                          type="button"
-                          class="allele-tile"
-                          (click)="
-                            addAllele(row.id, VariantKind.INTERGENIC); openAddAlleleRowId = null
-                          "
-                        >
-                          Intergenic
-                        </button>
-                        <button
-                          type="button"
-                          class="allele-tile"
-                          (click)="addAllele(row.id, VariantKind.SV); openAddAlleleRowId = null"
-                        >
-                          Mito
-                        </button>
-                      </div>
-                    </ng-template>
+                      <ng-template #alleleMenuContent>
+                        <div class="allele-menu-grid">
+                          <button
+                            type="button"
+                            class="allele-tile"
+                            (click)="addAllele(row.id, VariantKind.HGVS); openAddAlleleRowId = null"
+                          >
+                            HGVS
+                          </button>
+                          <button
+                            type="button"
+                            class="allele-tile"
+                            (click)="addAllele(row.id, VariantKind.SV); openAddAlleleRowId = null"
+                          >
+                            SV
+                          </button>
+                          <button
+                            type="button"
+                            class="allele-tile"
+                            (click)="
+                              addAllele(row.id, VariantKind.INTERGENIC); openAddAlleleRowId = null
+                            "
+                          >
+                            Intergenic
+                          </button>
+                          <button
+                            type="button"
+                            class="allele-tile"
+                            (click)="addAllele(row.id, VariantKind.SV); openAddAlleleRowId = null"
+                          >
+                            Mito
+                          </button>
+                        </div>
+                      </ng-template>
+                    }
                   </td>
+                  }
 
                   <!-- The values of the HPO columns-->
                   @for (cell of row.hpoCells; track $index; let hpoIndex = $index) {
@@ -451,6 +489,14 @@
     </app-confirm-dialog>
   }
 
+  @if (deleteDiseaseConfirmData(); as data) {
+    <app-confirm-dialog
+      [data]="data"
+      (result)="handleDeleteDiseaseConfirmation($event)"
+    >
+    </app-confirm-dialog>
+  }
+
   @if (editingIndividual(); as individual) {
     <app-individual-edit
       [data]="individual"
@@ -472,7 +518,7 @@
        [style.top.px]="infoMenuPos()?.y">
     <ul class="row-info-list">
       <li><strong>{{ currentRow.individualData.individualId }}</strong></li>
-      <li>PMID: {{ currentRow.individualData.pmid }}</li>
+      <li>{{ currentRow.individualData.pmid }}</li>
       <li>{{ currentRow.individualData.title }}</li>
       @if (currentRow.individualData.comment; as comment) {
         <li><strong>Comment:</strong> {{ comment }}</li>

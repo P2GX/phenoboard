@@ -735,6 +735,19 @@
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
+.allele-compact-text {
+  max-width: 7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* a gene that is not the main gene of any disease (e.g., a modifier) */
+.allele-gene-badge-additional {
+  background: #fff3e0 !important;
+  color: #e65100 !important;
+}
+
 .allele-gene-badge {
   padding: 0 6px;
   border-radius: 9px;
