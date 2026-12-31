@@ -64,6 +64,12 @@ $border-light: #e5e7eb;
       background-color: #4338ca;
     }
   }
+    &.btn-secondary {
+    background-color: $gray-600;
+    &:hover {
+      background-color: $gray-800;
+    }
+  }
 }
 
 /* Stats Dashboard */

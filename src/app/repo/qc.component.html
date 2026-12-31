@@ -50,6 +50,13 @@
     ]"
   />
 </div>
+@if (state.hasResults()) {
+      <div class="action-row">
+        <button (click)="state.clear()" [disabled]="state.busy()" class="btn-primary-fixed btn-secondary">
+          Clear results
+        </button>
+      </div>
+    }
   </div>
 
   @if (errorMessage()) {

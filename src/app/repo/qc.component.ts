@@ -12,6 +12,7 @@ import { CompareDialogComponent, CompareFiles } from '../util/comparewidget/comp
 import { ComparisonReport } from '../models/comparison';
 import { open } from '@tauri-apps/plugin-dialog';
 import { UpdateProgress, UpdateReport } from '../models/repo_qc';
+import { QcStateService } from '../services/qc-state.service';
 
 @Component({
   selector: 'app-status',
@@ -25,6 +26,9 @@ export class QcComponent implements OnInit {
   private helpService = inject(HelpService);
   private notificationService = inject(NotificationService);
   copySuccess = signal(false);
+  protected state = inject(QcStateService);
+
+
 
   ngOnInit(): void {
     this.helpService.setHelpContext('repo');
@@ -35,16 +39,22 @@ export class QcComponent implements OnInit {
   showPmid = false;
   showJson = false;
 
-  repoQc: RepoQc | null = null;
-  loading = signal<boolean>(false);
-  errorMessage = signal<string | null>(null);
 
+
+  loading = this.state.loading;
+  errorMessage = this.state.errorMessage;
+  comparisonResult = this.state.comparisonResult;
+  updating = this.state.updating;
+  updateProgress = this.state.updateProgress;
+  updateReport = this.state.updateReport;
   comparisonFiles = signal<CompareFiles | null>(null);
-  comparisonResult = signal<ComparisonReport | null>(null);
 
-  updating = signal(false);
-  updateProgress = signal<UpdateProgress | null>(null);
-  updateReport = signal<UpdateReport | null>(null);
+  get repoQc(): RepoQc | null {
+    return this.state.repoQc();
+  }
+  set repoQc(value: RepoQc | null) {
+    this.state.repoQc.set(value);
+  }
 
   // A computed signal to quickly check if the files are identical
   isIdentical = computed(() => {
